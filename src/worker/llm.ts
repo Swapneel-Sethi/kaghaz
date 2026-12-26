@@ -11,8 +11,19 @@ export type LlmEnv = { GEMINI_API_KEY?: string; GEMINI_MODEL?: string }
 
 type CallResult = { ok: true; text: string } | { ok: false; error: string }
 type JsonResult<T> = { ok: true; data: T } | { ok: false; error: string }
+type GeminiOpts = {
+  system: string
+  prompt: string
+  image?: { data: string; mimeType: string } | null
+  schema?: Record<string, unknown>
+  maxTokens: number
+  temperature: number
+}
 
 const API = 'https://generativelanguage.googleapis.com/v1beta/models'
+// gemini-2.5-flash is the fastest fit, but newer API keys can no longer call it.
+// Each model takes over when the one before it answers 404, 429, 5xx or garbage.
+const DEFAULT_MODELS = ['gemini-2.5-flash', 'gemini-3-flash-preview', 'gemini-3.1-flash-lite']
 
 function friendlyError(status: number): string {
   if (status === 401 || status === 403) return 'The AI key was rejected.'
@@ -22,13 +33,11 @@ function friendlyError(status: number): string {
   return `The AI service returned an error (${status}).`
 }
 
-async function callGemini(
-  env: LlmEnv,
-  opts: { system: string; prompt: string; image?: { data: string; mimeType: string } | null; schema?: Record<string, unknown>; maxTokens: number; temperature: number },
-): Promise<CallResult> {
-  const key = env?.GEMINI_API_KEY
-  if (!key) return { ok: false, error: 'No AI key is configured.' }
-  const model = env.GEMINI_MODEL || 'gemini-2.5-flash'
+type Attempt =
+  | { ok: true; text: string }
+  | { ok: false; error: string; retry: boolean; next: boolean }
+
+async function callModel(key: string, model: string, opts: GeminiOpts): Promise<Attempt> {
   const parts: Array<Record<string, unknown>> = [{ text: opts.prompt }]
   if (opts.image) parts.push({ inlineData: { mimeType: opts.image.mimeType, data: opts.image.data } })
   const body = {
@@ -37,60 +46,88 @@ async function callGemini(
     generationConfig: {
       temperature: opts.temperature,
       maxOutputTokens: opts.maxTokens,
+      // No hidden reasoning tokens: faster answers and no cut-off JSON.
+      thinkingConfig: { thinkingBudget: 0 },
       ...(opts.schema ? { responseMimeType: 'application/json', responseSchema: opts.schema } : {}),
     },
   }
   try {
-    // Gemini Flash occasionally answers 5xx under load. Two short retries (all
-    // under a second and a half of backoff) keep the live demo in AI mode; 4xx
-    // errors and timeouts fall back to the built-in rules reader.
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(25_000),
-      })
-      if (!res.ok) {
-        if (res.status >= 500 && attempt < 2) {
-          await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)))
-          continue
-        }
-        return { ok: false, error: friendlyError(res.status) }
+    const res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    })
+    if (!res.ok) {
+      const auth = res.status === 401 || res.status === 403
+      return {
+        ok: false,
+        error: friendlyError(res.status),
+        retry: res.status >= 500,
+        next: !auth && res.status !== 400,
       }
-      const data = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string; promptFeedback?: { blockReason?: string } }>
-      }
-      const candidate = data.candidates?.[0]
-      const text = candidate?.content?.parts?.map((p) => p.text ?? '').join('').trim() ?? ''
-      if (!text) return { ok: false, error: candidate?.promptFeedback?.blockReason ? 'The AI blocked this request.' : 'The AI returned an empty answer.' }
-      return { ok: true, text }
     }
-    return { ok: false, error: 'The AI service is busy.' }
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string; promptFeedback?: { blockReason?: string } }>
+    }
+    const candidate = data.candidates?.[0]
+    const text = candidate?.content?.parts?.map((p) => p.text ?? '').join('').trim() ?? ''
+    if (!text) {
+      const blocked = candidate?.promptFeedback?.blockReason
+      return { ok: false, error: blocked ? 'The AI blocked this request.' : 'The AI returned an empty answer.', retry: !blocked, next: !blocked }
+    }
+    return { ok: true, text }
   } catch (err) {
     const name = err instanceof Error ? err.name : ''
-    if (name === 'TimeoutError' || name === 'AbortError') return { ok: false, error: 'The AI took too long to answer.' }
-    return { ok: false, error: 'The AI service could not be reached.' }
+    return {
+      ok: false,
+      error: name === 'TimeoutError' || name === 'AbortError' ? 'The AI took too long to answer.' : 'The AI service could not be reached.',
+      retry: false,
+      next: true,
+    }
   }
 }
 
-export async function geminiJson<T>(env: LlmEnv, opts: Parameters<typeof callGemini>[1]): Promise<JsonResult<T>> {
-  const res = await callGemini(env, { ...opts, schema: opts.schema ?? EXTRACTION_SCHEMA })
-  if (!res.ok) return res
-  const cleaned = res.text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim()
+async function callGemini(env: LlmEnv, opts: GeminiOpts, accept?: (text: string) => boolean): Promise<CallResult> {
+  const key = env?.GEMINI_API_KEY
+  if (!key) return { ok: false, error: 'No AI key is configured.' }
+  const preferred = env.GEMINI_MODEL?.trim()
+  const models = preferred ? [preferred, ...DEFAULT_MODELS.filter((m) => m !== preferred)] : DEFAULT_MODELS
+  let lastError = 'The AI service is busy.'
+  for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await callModel(key, model, opts)
+      if (res.ok) {
+        if (!accept || accept(res.text)) return { ok: true, text: res.text }
+        lastError = 'The AI returned invalid JSON.'
+        break
+      }
+      lastError = res.error
+      if (!res.next) return { ok: false, error: res.error }
+      if (!res.retry) break
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 500))
+    }
+  }
+  return { ok: false, error: lastError }
+}
+
+function cleanJson(text: string): unknown {
   try {
-    const parsed = JSON.parse(cleaned) as unknown
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ok: false, error: 'The AI returned an unexpected shape.' }
-    return { ok: true, data: parsed as T }
+    const parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim()) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+    return parsed
   } catch {
-    return { ok: false, error: 'The AI returned invalid JSON.' }
+    return null
   }
 }
 
-export async function geminiText(
-  env: LlmEnv,
-  opts: { system: string; prompt: string; image?: { data: string; mimeType: string } | null; maxTokens: number; temperature: number },
-): Promise<CallResult> {
+export async function geminiJson<T>(env: LlmEnv, opts: GeminiOpts): Promise<JsonResult<T>> {
+  const res = await callGemini(env, { ...opts, schema: opts.schema ?? EXTRACTION_SCHEMA }, (text) => cleanJson(text) !== null)
+  if (!res.ok) return res
+  return { ok: true, data: cleanJson(res.text) as T }
+}
+
+export async function geminiText(env: LlmEnv, opts: GeminiOpts): Promise<CallResult> {
   const res = await callGemini(env, opts)
   if (!res.ok) return res
   return { ok: true, text: res.text.replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/i, '').trim() }

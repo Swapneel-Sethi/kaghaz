@@ -6,5 +6,6 @@ dist
 .dev.vars.*
 !.dev.vars.example
 .gemini-secret
+.gemini-model
 .DS_Store
 *.log

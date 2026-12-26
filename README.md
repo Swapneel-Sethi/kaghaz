@@ -107,7 +107,7 @@ A paper-and-ink editorial identity, not another chat window:
 
 - React 19, Vite 8, Tailwind CSS 4, Motion, lucide-react
 - Hono on Cloudflare Workers (`src/worker`)
-- Gemini 2.5 Flash REST API for reading and drafting (optional key; server-side only)
+- Gemini Flash REST API for reading, drafting and Q&A (optional key; server-side only). Model chain: `gemini-2.5-flash` → `gemini-3-flash-preview` → `gemini-3.1-flash-lite`
 - localStorage for case files
 - Bun for install, tests and build
 
@@ -131,7 +131,7 @@ Without a key the app uses the built-in rules reader and template drafter; every
 | Variable | Required | Use |
 |---|---|---|
 | `GEMINI_API_KEY` | No (AI mode) | Server-side key for Gemini. Get one at https://aistudio.google.com/apikey |
-| `GEMINI_MODEL` | No | Overrides the default `gemini-2.5-flash` |
+| `GEMINI_MODEL` | No | Preferred model. When unset, the app tries `gemini-2.5-flash`, then `gemini-3-flash-preview`, then `gemini-3.1-flash-lite`; the next model takes over on 404, 429, 5xx, timeout or invalid JSON |
 
 Set `.dev.vars` locally (gitignored). On Freebuff Sites, add `GEMINI_API_KEY` in the site's **Secrets** panel.
 
