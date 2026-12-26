@@ -41,20 +41,32 @@ async function callGemini(
     },
   }
   try {
-    const res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(25_000),
-    })
-    if (!res.ok) return { ok: false, error: friendlyError(res.status) }
-    const data = (await res.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string; promptFeedback?: { blockReason?: string } }>
+    // Gemini Flash occasionally answers 5xx under load. Two short retries (all
+    // under a second and a half of backoff) keep the live demo in AI mode; 4xx
+    // errors and timeouts fall back to the built-in rules reader.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(25_000),
+      })
+      if (!res.ok) {
+        if (res.status >= 500 && attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)))
+          continue
+        }
+        return { ok: false, error: friendlyError(res.status) }
+      }
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string; promptFeedback?: { blockReason?: string } }>
+      }
+      const candidate = data.candidates?.[0]
+      const text = candidate?.content?.parts?.map((p) => p.text ?? '').join('').trim() ?? ''
+      if (!text) return { ok: false, error: candidate?.promptFeedback?.blockReason ? 'The AI blocked this request.' : 'The AI returned an empty answer.' }
+      return { ok: true, text }
     }
-    const candidate = data.candidates?.[0]
-    const text = candidate?.content?.parts?.map((p) => p.text ?? '').join('').trim() ?? ''
-    if (!text) return { ok: false, error: candidate?.promptFeedback?.blockReason ? 'The AI blocked this request.' : 'The AI returned an empty answer.' }
-    return { ok: true, text }
+    return { ok: false, error: 'The AI service is busy.' }
   } catch (err) {
     const name = err instanceof Error ? err.name : ''
     if (name === 'TimeoutError' || name === 'AbortError') return { ok: false, error: 'The AI took too long to answer.' }

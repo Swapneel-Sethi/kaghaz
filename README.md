@@ -6,7 +6,7 @@ Kaghaz is an AI agent for official Indian paperwork. Paste an income tax, GST, t
 
 Built for **AI Agent Hackathon 2026** by Cosmicraft Labs (Open Innovation track).
 
-- **Live app:** https://kaghaz-vc5yf3-preview.freebuff.site
+- **Live app:** https://kaghaz-vc5yf3.freebuff.site
 - **Repository:** https://github.com/Swapneel-Sethi/kaghaz
 - **Demo video:** see `docs/DEMO_SCRIPT.md` for the 3-minute storyboard (link added after recording)
 
