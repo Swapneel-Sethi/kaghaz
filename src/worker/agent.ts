@@ -3,7 +3,7 @@ import { buildPlan, computeDeadlines, computeMissing, inr } from '../lib/agent/d
 import { PLAYBOOKS } from '../lib/agent/playbooks'
 import { extractRules, fallbackAnswer, fillTemplate, mergeExtraction, placeholdersIn } from '../lib/agent/rules'
 import { DISCLAIMER, type AnalyzeInput, type AnalyzeResult, type Draft, type Step } from '../lib/agent/types'
-import { draftPrompt, draftSystem, extractionPrompt, extractionSystem, geminiJson, geminiText, askPrompt, askSystem, type LlmEnv } from './llm'
+import { draftPrompt, draftSystem, extractionPrompt, extractionSystem, aiJson, aiText, askPrompt, askSystem, type LlmEnv } from './llm'
 
 /*
   The agent pipeline. Seven tools run in order and each one emits a real step
@@ -19,7 +19,7 @@ export async function analyzeNotice(
   const today = todayKey()
   const text = (input.text ?? '').trim().slice(0, 24_000)
   const image = input.image ?? null
-  const hasKey = Boolean(env?.GEMINI_API_KEY)
+  const hasKey = Boolean(env?.XKIRO_API_KEY)
   const hasAiInput = Boolean(text || image)
   const steps: Step[] = []
   let aiError: string | null = null
@@ -34,7 +34,7 @@ export async function analyzeNotice(
   const rulesNotice = extractRules(text)
   let aiRaw: Partial<AnalyzeResult['notice']> | null = null
   if (hasKey && hasAiInput) {
-    const res = await geminiJson<Partial<AnalyzeResult['notice']>>(env, {
+    const res = await aiJson<Partial<AnalyzeResult['notice']>>(env, {
       system: extractionSystem(today),
       prompt: extractionPrompt(text, Boolean(image)),
       image,
@@ -114,7 +114,7 @@ export async function analyzeNotice(
   const template = fillTemplate(playbook.draft.body, notice)
   let draftBody: string | null = null
   if (usedAi && !aiError) {
-    const res = await geminiText(env, {
+    const res = await aiText(env, {
       system: draftSystem(),
       prompt: draftPrompt({ playbookName: playbook.name, law: playbook.law, label: playbook.draft.label, notice, template }),
       maxTokens: 1400,
@@ -191,7 +191,7 @@ export async function askKaghaz(
   const question = input.question.trim()
   const result = input.result
   const fallback = fallbackAnswer(question, result)
-  const key = env?.GEMINI_API_KEY
+  const key = env?.XKIRO_API_KEY
   if (!key) return { answer: fallback, source: 'rules' }
 
   const context = JSON.stringify({
@@ -210,7 +210,7 @@ export async function askKaghaz(
     note: 'This is general information, not legal advice.',
   })
 
-  const res = await geminiText(env, {
+  const res = await aiText(env, {
     system: askSystem(),
     prompt: askPrompt(question, context.slice(0, 12_000)),
     maxTokens: 420,

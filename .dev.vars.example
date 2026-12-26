@@ -1,5 +1,5 @@
 # Copy to .dev.vars for local development. Never commit real keys.
-# Get a free key at https://aistudio.google.com/apikey
-GEMINI_API_KEY=
-# Optional: override the model (default: gemini-2.5-flash)
-GEMINI_MODEL=
+# Get a key at https://xkiro.com/dashboard/api/keys
+XKIRO_API_KEY=
+# Optional: override the model (default: qwen/qwen3.7-plus:free)
+XKIRO_MODEL=

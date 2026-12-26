@@ -6,13 +6,13 @@ import { analyzeNotice, askKaghaz } from './agent'
 
 type Env = {
   ASSETS?: Fetcher
-  GEMINI_API_KEY?: string
-  GEMINI_MODEL?: string
+  XKIRO_API_KEY?: string
+  XKIRO_MODEL?: string
 }
 
 const app = new Hono<{ Bindings: Env }>()
 
-app.get('/api/health', (c) => c.json({ ok: true, ai: Boolean(c.env?.GEMINI_API_KEY) }))
+app.get('/api/health', (c) => c.json({ ok: true, ai: Boolean(c.env?.XKIRO_API_KEY) }))
 
 // Streams NDJSON: one `step` line per agent tool as it finishes, then one `result` line.
 app.post('/api/analyze', bodyLimit({ maxSize: 8 * 1024 * 1024, onError: (c) => c.json({ error: 'Request is too large.' }, 413) }), async (c) => {
@@ -27,7 +27,7 @@ app.post('/api/analyze', bodyLimit({ maxSize: 8 * 1024 * 1024, onError: (c) => c
       : null
 
   if (!text && !image) return c.json({ error: 'Paste the notice text or upload a photo.' }, 400)
-  if (!text && image && !c.env?.GEMINI_API_KEY) {
+  if (!text && image && !c.env?.XKIRO_API_KEY) {
     return c.json({ error: 'Photo reading needs the AI reader. Paste the text of the notice instead.' }, 422)
   }
 

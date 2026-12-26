@@ -64,7 +64,7 @@ flowchart LR
   T6 --> T7[7 quality_check]
   T7 -->|step events + final result| B
   B --> LS[(localStorage: case files)]
-  T1 -. optional .-> G[Gemini Flash: structured extraction]
+  T1 -. optional .-> G[xKiro: structured extraction]
   T6 -. optional .-> G
   B -->|POST /api/ask| W
   W -. optional .-> G
@@ -72,17 +72,17 @@ flowchart LR
 
 | Tool | Job | Who does it |
 |---|---|---|
-| `read_notice` | Extract authority, reference, dates, amount, key facts, asks | Gemini structured JSON, with regex extractor as fallback |
-| `match_playbook` | Pick the notice type | Gemini classification, with weighted keyword classifier as fallback |
+| `read_notice` | Extract authority, reference, dates, amount, key facts, asks | xKiro structured JSON, with regex extractor as fallback |
+| `match_playbook` | Pick the notice type | xKiro classification, with weighted keyword classifier as fallback |
 | `lookup_rules` | Law, clock, options, documents, template, official sources | Curated playbook in code (`src/lib/agent/playbooks.ts`) |
 | `calculate_deadlines` | 30/60-day windows, earlier notice date wins, 3-day buffer, estimates | Pure date engine (`src/lib/agent/deadlines.ts`) |
 | `build_plan` | Ordered tasks with due dates and priority | Pure code from the playbook |
-| `draft_reply` | Formal letter using notice facts only | Gemini draft, with filled template as fallback |
+| `draft_reply` | Formal letter using notice facts only | xKiro draft, with filled template as fallback |
 | `quality_check` | Confirm deadline, count placeholders, flag missing details | Pure code |
 
 **The split that matters:** the language model handles reading and writing. Code owns the playbook, the date arithmetic, the calendar export, the checklist and the checks. If the model is unavailable or returns something unusable, the built-in rules classifier, extractor and template drafter still return a complete result — labelled clearly as “Rules reader” in the UI.
 
-Follow-up questions use the same split: Gemini answers from the case context only, and a grounded rules-only answer takes over if the call fails.
+Follow-up questions use the same split: xKiro answers from the case context only, and a grounded rules-only answer takes over if the call fails.
 
 ### Guardrails
 
@@ -107,17 +107,17 @@ A paper-and-ink editorial identity, not another chat window:
 
 - React 19, Vite 8, Tailwind CSS 4, Motion, lucide-react
 - Hono on Cloudflare Workers (`src/worker`)
-- Gemini Flash REST API for reading, drafting and Q&A (optional key; server-side only). Model chain: `gemini-2.5-flash` → `gemini-3-flash-preview` → `gemini-3.1-flash-lite`
+- xKiro API (OpenAI-compatible) for reading, drafting and Q&A (optional key; server-side only). Model chain: `qwen/qwen3.7-plus:free` → `qwen/qwen3.5-omni-flash:free` → `qwen/qwen3.7-flash:free`
 - localStorage for case files
 - Bun for install, tests and build
 
 ## Run locally
 
-Requirements: Bun (or Node 20+ with npm) and a Gemini API key for AI mode (optional).
+Requirements: Bun (or Node 20+ with npm) and an xKiro API key for AI mode (optional).
 
 ```sh
 bun install
-cp .dev.vars.example .dev.vars   # add GEMINI_API_KEY=... for AI mode
+cp .dev.vars.example .dev.vars   # add XKIRO_API_KEY=... for AI mode
 bun run dev                      # http://localhost:5173
 bun run typecheck
 bun test tests
@@ -130,10 +130,10 @@ Without a key the app uses the built-in rules reader and template drafter; every
 
 | Variable | Required | Use |
 |---|---|---|
-| `GEMINI_API_KEY` | No (AI mode) | Server-side key for Gemini. Get one at https://aistudio.google.com/apikey |
-| `GEMINI_MODEL` | No | Preferred model. When unset, the app tries `gemini-2.5-flash`, then `gemini-3-flash-preview`, then `gemini-3.1-flash-lite`; the next model takes over on 404, 429, 5xx, timeout or invalid JSON |
+| `XKIRO_API_KEY` | No (AI mode) | Server-side key for xKiro. Get one at https://xkiro.com/dashboard/api/keys |
+| `XKIRO_MODEL` | No | Preferred model. When unset, the app tries `qwen/qwen3.7-plus:free`, then `qwen/qwen3.5-omni-flash:free`, then `qwen/qwen3.7-flash:free`; the next model takes over on 402, 404, 429, 5xx, timeout or invalid JSON |
 
-Set `.dev.vars` locally (gitignored). On Freebuff Sites, add `GEMINI_API_KEY` in the site's **Secrets** panel.
+Set `.dev.vars` locally (gitignored). On Freebuff Sites, add `XKIRO_API_KEY` in the site's **Secrets** panel.
 
 ## Tests
 
@@ -155,7 +155,7 @@ The browser flow was also checked manually against the local dev server: sample 
 
 1. `bun run build`
 2. Deploy `deploy.json` with the Freebuff Sites tool (site ID is kept in `site-id.txt`), or adapt `wrangler.jsonc` for a normal Cloudflare Workers deploy.
-3. Add `GEMINI_API_KEY` as a Worker secret for AI mode.
+3. Add `XKIRO_API_KEY` as a Worker secret for AI mode.
 
 ## Limitations
 

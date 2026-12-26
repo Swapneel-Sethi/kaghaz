@@ -1,7 +1,7 @@
 # Kaghaz — 3-minute demo video script
 
 Target length: **2:50–2:58**. Record at 1280×720 or 1440×900 with browser zoom 100%.
-Use the deployed preview URL (with `GEMINI_API_KEY` set) so the trace shows the real AI reader.
+Use the deployed URL (with `XKIRO_API_KEY` set) so the trace shows the real AI reader.
 
 ## Before you record
 
@@ -35,7 +35,7 @@ Use the deployed preview URL (with `GEMINI_API_KEY` set) so the trace shows the 
 
 ### 2:10–2:35 — Depth (GST sample + architecture)
 **Screen:** Go back to **New notice** → Sample → **GST scrutiny notice**. Wait for the case; point at ₹1,12,300, ASMT-11 reply, 11 Jan 2027. Then show the landing **How it works** section (seven tools) for 5–7 seconds.
-**Voice:** “Different notice, different playbook: GST ASMT-10, excess input tax credit of one lakh twelve thousand, reply in ASMT-11 by 11 January. Five playbooks ship today — income tax, GST, challan, SARFAESI and RTI. Unknown notices get a safe general plan and a warning. Gemini handles reading and drafting; code owns rules, dates and checks. If the AI call fails, built-in rules still produce a complete, labelled result.”
+**Voice:** “Different notice, different playbook: GST ASMT-10, excess input tax credit of one lakh twelve thousand, reply in ASMT-11 by 11 January. Five playbooks ship today — income tax, GST, challan, SARFAESI and RTI. Unknown notices get a safe general plan and a warning. The AI model handles reading and drafting; code owns rules, dates and checks. If the AI call fails, built-in rules still produce a complete, labelled result.”
 
 ### 2:35–3:00 — Close
 **Screen:** Landing trust section and the final dark CTA band.
