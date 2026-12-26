@@ -158,43 +158,128 @@ export function recomputeSchedule(
   return { notice, deadlines, plan }
 }
 
+export type Milestone = {
+  id: 'start' | 'buffer' | 'check' | 'deadline'
+  /** YYYY-MM-DD */
+  date: string
+  label: string
+  detail: string
+  daysLeft: number
+}
+
+/**
+ * The countdown a chat cannot give: what to do, and when, between today and the
+ * deadline. Dates come from the same engine as the deadline.
+ */
+export function buildMilestones(result: AnalyzeResult, today = todayKey()): Milestone[] {
+  const primary = result.deadlines.find((d) => d.id === 'primary')?.date ?? null
+  const buffer = result.deadlines.find((d) => d.id === 'buffer')?.date ?? null
+  const firstTask = result.plan.find((t) => t.due)?.due ?? null
+  const rows: Milestone[] = []
+
+  const push = (row: Omit<Milestone, 'daysLeft'>) => {
+    if (!isValidDateKey(row.date)) return
+    if (rows.some((r) => r.date === row.date)) return
+    rows.push({ ...row, daysLeft: diffDays(today, row.date) })
+  }
+
+  if (firstTask) {
+    push({
+      id: 'start',
+      date: firstTask,
+      label: 'Start here',
+      detail: result.plan.find((t) => t.due === firstTask)?.title ?? 'Open the first task in your plan.',
+    })
+  }
+  if (buffer) {
+    push({
+      id: 'buffer',
+      date: buffer,
+      label: 'Reply ready, one step early',
+      detail: 'Finish the draft and keep the papers together, so a portal or postal delay cannot make you late.',
+    })
+  }
+  if (primary) {
+    push({ id: 'check', date: addDays(primary, -1), label: 'Last day to file online', detail: 'Submit on the official portal today and save the acknowledgement. Do not wait for the evening.' })
+    push({
+      id: 'deadline',
+      date: primary,
+      label: 'Window closes',
+      detail: result.deadlines.find((d) => d.id === 'primary')?.provisional
+        ? 'Estimated date. Correct the notice date to replace it.'
+        : 'After this date the reply needs a condonation request or costs more to reverse.',
+    })
+  }
+
+  return rows.sort((a, b) => a.date.localeCompare(b.date))
+}
+
 function icsEscape(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
 }
 
-/** All-day calendar events for the primary deadline, with two reminders. */
+type IcsEvent = { key: string; date: string; summary: string; description: string; alarmDays: number[] }
+
+/** Every dated step and the deadline, each as its own calendar event with reminders. */
 export function buildIcs(result: AnalyzeResult): string {
   const primary = result.deadlines.find((d) => d.id === 'primary' && d.date)
   if (!primary?.date) return ''
-  const end = addDays(primary.date, 1)
   const ymd = (key: string) => key.replace(/-/g, '')
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
-  const summary = `Deadline: ${result.notice.title}`
-  const description = `${primary.label} — ${result.notice.title}. ${primary.rule}. ${primary.provisional ? 'Estimated date: check the notice.' : 'Check the notice.'}\nKaghaz — general information, not legal advice.`
-  return [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Kaghaz//Notice agent//EN',
-    'CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT',
-    `UID:${result.playbookId}-${ymd(primary.date)}@kaghaz`,
-    `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${ymd(primary.date)}`,
-    `DTEND;VALUE=DATE:${ymd(end)}`,
-    `SUMMARY:${icsEscape(summary)}`,
-    `DESCRIPTION:${icsEscape(description)}`,
-    'BEGIN:VALARM',
-    'TRIGGER:-P3D',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${icsEscape(summary)}`,
-    'END:VALARM',
-    'BEGIN:VALARM',
-    'TRIGGER:-P1D',
-    'ACTION:DISPLAY',
-    `DESCRIPTION:${icsEscape(summary)}`,
-    'END:VALARM',
-    'END:VEVENT',
-    'END:VCALENDAR',
-    '',
-  ].join('\r\n')
+  const footer = 'Kaghaz — general information, not legal advice. Verify on the official portal.'
+
+  const events: IcsEvent[] = [
+    {
+      key: 'deadline',
+      date: primary.date,
+      summary: `Deadline: ${result.notice.title}`,
+      description: `${primary.label} — ${result.notice.title}. ${primary.rule}. ${primary.provisional ? 'Estimated date: check the notice.' : 'Submit the reply and keep the acknowledgement.'}\n${footer}`,
+      alarmDays: [3, 1],
+    },
+  ]
+
+  const buffer = result.deadlines.find((d) => d.id === 'buffer' && d.date)
+  if (buffer?.date && buffer.date !== primary.date) {
+    events.push({
+      key: 'buffer',
+      date: buffer.date,
+      summary: `Finish the reply: ${result.notice.title}`,
+      description: `${buffer.label}. ${buffer.note}\n${footer}`,
+      alarmDays: [1],
+    })
+  }
+
+  result.plan.forEach((task, i) => {
+    if (!task.due) return
+    if (task.due === primary.date || task.due === buffer?.date) return
+    events.push({
+      key: `task-${i + 1}`,
+      date: task.due,
+      summary: `Step ${i + 1}: ${task.title}`,
+      description: `${task.detail}\n${footer}`,
+      alarmDays: [],
+    })
+  })
+
+  const body = events.map((event) =>
+    [
+      'BEGIN:VEVENT',
+      `UID:${result.playbookId}-${event.key}-${ymd(event.date)}@kaghaz`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${ymd(event.date)}`,
+      `DTEND;VALUE=DATE:${ymd(addDays(event.date, 1))}`,
+      `SUMMARY:${icsEscape(event.summary)}`,
+      `DESCRIPTION:${icsEscape(event.description)}`,
+      ...event.alarmDays.flatMap((days) => [
+        'BEGIN:VALARM',
+        `TRIGGER:-P${days}D`,
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${icsEscape(event.summary)}`,
+        'END:VALARM',
+      ]),
+      'END:VEVENT',
+    ].join('\r\n'),
+  )
+
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kaghaz//Notice agent//EN', 'CALSCALE:GREGORIAN', ...body, 'END:VCALENDAR', ''].join('\r\n')
 }

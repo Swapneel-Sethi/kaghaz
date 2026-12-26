@@ -25,6 +25,22 @@ Existing tools do not solve this:
 
 So the letter goes into a drawer until the penalty arrives.
 
+## Why not just ask a chatbot?
+
+A good chatbot reads a notice well. It is a fine reader and a poor desk. A notice is not a question — it is a date you cannot miss, a reply in a set form, and a record you may need later.
+
+| What you need | A chat window | Kaghaz |
+|---|---|---|
+| The date | Counts days in its head; can be a day off with no warning | A deterministic engine counts from the date on the notice, covered by tests |
+| The proof | A paragraph you have to trust | Seven named steps, the rule behind each deadline, an official link per claim |
+| Tomorrow | The tab closes and the letter is gone | A saved case: dates, ticked tasks, draft, calendar reminders |
+| Privacy | PAN, address and demand go into a chat history on someone else's server | The case stays in the browser; only the notice text goes out, for one reading |
+| When the AI is down | You wait, or you get a confident, made-up date | Built-in rules still produce the deadline, plan and reply |
+
+**A chatbot answers a question. Kaghaz owns a deadline.** Use both: ask a chatbot to explain the law, keep Kaghaz to make sure the reply goes out on time, in the right form, with a record that it did.
+
+This is also why the provider is a detail: the app moved from Gemini to xKiro in one commit. The model is a commodity; the workflow, the date engine and the case file are the product.
+
 ## What Kaghaz does
 
 1. **Reads** the notice (text or photo) into structured facts: authority, reference number, dates, amount, what it asks for.
@@ -100,7 +116,7 @@ A paper-and-ink editorial identity, not another chat window:
 - Warm paper background, ink text, one seal-red accent, Fraunces display serif + Plus Jakarta Sans.
 - **Landing** (`/`): hero with a sample notice transforming into a deadline and plan, the overlooked problem, the seven-tool explainer, the five playbooks, trust, FAQ.
 - **Workspace** (`/app`): paste text, upload a photo (resized in the browser), or run a synthetic sample; live agent trace while tools finish; saved case list with deadline chips.
-- **Case file** (`/app/case/:id`): verdict, key facts, deadline countdown with `.ics` export and date correction, options with pros/cons, persistent action-plan checklist, documents list, editable draft with copy/download/reset, sources, follow-up Q&A, full agent trace and original notice text.
+- **Case file** (`/app/case/:id`): verdict, key facts, deadline countdown with date correction, a **reminder timeline** (start, finish-early date, last day to file, window closes), options with pros/cons, persistent action-plan checklist, documents list, editable draft with copy/download/reset, sources, follow-up Q&A, full agent trace and original notice text. **Add to calendar** exports every dated step as its own `.ics` event with 1-day and 3-day alarms.
 - Responsive from 360 px to desktop, keyboard-focusable controls, labelled fields, reduced-motion support, no horizontal overflow.
 
 ## Tech stack
@@ -137,12 +153,13 @@ Set `.dev.vars` locally (gitignored). On Freebuff Sites, add `XKIRO_API_KEY` in 
 
 ## Tests
 
-`bun test tests` runs 22 tests covering:
+`bun test tests` runs 24 tests covering:
 
 - every synthetic sample maps to the right playbook
 - extraction of dates, references, amounts, financial year and hearing dates
 - 30/60-day statutory windows, on-notice hearing dates, earlier-date precedence, received-date preference, estimates when dates are missing, overdue math
-- `.ics` calendar export
+- `.ics` calendar export (every dated step as its own event, with alarms)
+- the reminder timeline order and its last-day-to-file date
 - template filling and remaining placeholders
 - `/api/health`, streamed NDJSON step events, rules-only analysis, follow-up answer with the right deadline
 - malformed/empty/oversized requests and unknown API routes returning JSON errors, photo-without-key handling
@@ -171,6 +188,6 @@ The browser flow was also checked manually against the local dev server: sample 
 - [x] Public GitHub repository with source and README
 - [x] Working deployment link (Freebuff Sites, Cloudflare Worker)
 - [x] Real AI-agent behaviour: 7 tools, streamed trace, grounded Q&A, guarded drafts
-- [x] 22 automated tests, typecheck and production build passing
+- [x] 24 automated tests, typecheck and production build passing
 - [ ] Demo video (≤ 3 minutes) — storyboard and narration in `docs/DEMO_SCRIPT.md`
 - [ ] Unstop submission before 27 Dec 2026, 20:00 IST

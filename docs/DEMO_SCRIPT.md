@@ -29,17 +29,27 @@ Use the deployed URL (with `XKIRO_API_KEY` set) so the trace shows the real AI r
 **Screen:** Click **Sample** → **Income tax intimation** (or open `/app?sample=itr`). While the live trace runs, point at the tools appearing. On the case page, show the verdict card and key facts, then the **Your deadline** card with “22 days left” and 17 Jan 2027, then **Ways forward** and the **Action plan**. Tick one task.
 **Voice:** “Watch the seven tools run. It reads the notice — authority, reference, date, eighteen thousand four hundred fifty rupees of demand. Matches the 143(1) playbook. Pulls the 30-day rule. Then the date engine computes 17 January 2027. The model never does that math. Here are the choices with pros and cons, and a dated plan. I can tick steps off as I go.”
 
-### 1:40–2:10 — Live run, part 2 (draft + dates + ask)
-**Screen:** Scroll to the draft. Point at the amber “Fill these details” strip with placeholders, then the letter. Click **Copy draft** (or Download). Scroll to **Correct the dates**, open it, change “Date you received it” to 20 Dec 2026, click **Recalculate** — deadline moves to 19 Jan. Then scroll to **Ask Kaghaz** and click “What happens if I ignore this notice?” Point at the answer and its “Rules answer” / “AI answer” badge. Show the **Agent run** trace on the right.
-**Voice:** “The reply is ready, and it never invents facts — unknown details stay as placeholders. If I got the letter late, I correct the date and the deadline recalculates in code. I can ask a question grounded only in this notice and its playbook. And the full tool trace stays on the right, so nothing is a black box.”
+### 1:40–2:10 — Live run, part 2 (timeline + draft + dates)
+**Screen:** Scroll to the draft. Point at the amber “Fill these details” strip with placeholders, then the letter. Click **Copy draft** (or Download). Scroll up to **The countdown → What to do, and when**: show the four dates (start, finish “one step early”, last day to file, window closes). Click **Add all N to calendar** so the `.ics` download appears in the tray. Then open **Correct the dates**, change “Date you received it” to 20 Dec 2026, click **Recalculate** — deadline moves to 19 Jan and the timeline moves with it.
+**Voice:** “The reply is ready, and it never invents facts — unknown details stay as placeholders. This is the part a chat cannot do. Kaghaz gives me the countdown: when to start, when to finish early, the last day to file, and the day the window closes. One click puts all four dates and their reminders into my phone calendar. If I got the letter late, I correct the date and every date recalculates in code — not in the model.”
 
-### 2:10–2:35 — Depth (GST sample + architecture)
+### 2:10–2:20 — Ask
+**Screen:** Scroll to **Ask Kaghaz**, click “What happens if I ignore this notice?” Point at the answer and its “Rules answer” / “AI answer” badge. Gesture at the **Agent run** trace on the right.
+**Voice:** “I can ask a question grounded only in this notice and its playbook. The full tool trace stays on the right, so nothing is a black box.”
+
+### 2:20–2:38 — Depth (GST sample + architecture)
 **Screen:** Go back to **New notice** → Sample → **GST scrutiny notice**. Wait for the case; point at ₹1,12,300, ASMT-11 reply, 11 Jan 2027. Then show the landing **How it works** section (seven tools) for 5–7 seconds.
 **Voice:** “Different notice, different playbook: GST ASMT-10, excess input tax credit of one lakh twelve thousand, reply in ASMT-11 by 11 January. Five playbooks ship today — income tax, GST, challan, SARFAESI and RTI. Unknown notices get a safe general plan and a warning. The AI model handles reading and drafting; code owns rules, dates and checks. If the AI call fails, built-in rules still produce a complete, labelled result.”
 
-### 2:35–3:00 — Close
-**Screen:** Landing trust section and the final dark CTA band.
-**Voice:** “Kaghaz is free, needs no signup, and stores your cases in your browser. It is general information, not legal advice — verify on the official portal linked in every case. It does not file the reply for you; it makes sure you can. Open the letter. We'll handle the rest.”
+### 2:38–2:58 — Close
+**Screen:** Landing **Why not just ask a chatbot?** table for 6–8 seconds, then the final dark CTA band.
+**Voice:** “A chatbot answers a question. Kaghaz owns a deadline. The case stays in your browser, the AI provider is a detail we can swap in one commit, and if the model is down the built-in rules still finish the job. It is general information, not legal advice, and it does not file for you. It makes sure you can. Open the letter. We'll handle the rest.”
+
+## If a judge asks “why not just use ChatGPT?”
+
+Say this in one breath: “It is a good reader, and we do not claim otherwise. But a notice is a deadline, not a question. Our dates are computed in code and tested, the case and its tasks stay saved, the calendar gets the reminders, and the reply keeps the right form with the official link. And when the model is down, the rules engine still finishes the case. The model is a commodity — we changed providers in one commit last night.”
+
+Then show the countdown card. It is the fastest proof.
 
 ## Editing notes
 

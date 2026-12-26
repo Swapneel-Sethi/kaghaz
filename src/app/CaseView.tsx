@@ -27,7 +27,7 @@ import { Dialog } from '../components/Dialog'
 import { Field, Input } from '../components/Field'
 import { useToast } from '../components/Toast'
 import { askQuestion } from '../lib/analyzeClient'
-import { buildIcs, diffDays, recomputeSchedule, type DatePatch } from '../lib/agent/deadlines'
+import { buildIcs, buildMilestones, diffDays, recomputeSchedule, type DatePatch } from '../lib/agent/deadlines'
 import { placeholdersIn } from '../lib/agent/rules'
 import type { DeadlineBasis } from '../lib/agent/types'
 import { deleteCase, newAnswerId, updateCase, useCase, type CaseAnswer } from '../lib/caseStore'
@@ -126,6 +126,7 @@ export function CaseView({ id }: { id: string }) {
   const primaryDays = primary?.date ? diffDays(todayKey(), primary.date) : null
   const urgencyInfo = urgency(primaryDays)
   const placeholders = placeholdersIn(draft)
+  const milestones = buildMilestones(result)
   const totalTasks = result.plan.length
   const doneTasks = result.plan.filter((t) => c.tasks[t.id]).length
 
@@ -169,7 +170,7 @@ export function CaseView({ id }: { id: string }) {
     const ics = buildIcs(result)
     if (!ics) return
     downloadFile('kaghaz-deadline.ics', ics, 'text/calendar;charset=utf-8')
-    toast({ tone: 'success', title: 'Calendar file downloaded', body: 'Open it to add the deadline and two reminders.' })
+    toast({ tone: 'success', title: 'Calendar file downloaded', body: 'Open it to add every step, the finish date and the deadline reminders.' })
   }
 
   function resetDraft() {
@@ -410,6 +411,49 @@ export function CaseView({ id }: { id: string }) {
                     </div>
                   </div>
                 )}
+              </div>
+            </Panel>
+
+            <Panel
+              kicker="The countdown"
+              title="What to do, and when"
+              action={<span className="text-sm font-medium tabular-nums text-muted">{milestones.length} dates</span>}
+            >
+              <p className="text-sm leading-6 text-body">
+                A chat forgets your letter the moment the tab closes. These dates stay in the case, and one calendar file puts every step and reminder in your phone.
+              </p>
+              <ol className="mt-4 grid gap-2.5">
+                {milestones.map((m) => {
+                  const late = m.daysLeft < 0
+                  const soon = m.daysLeft >= 0 && m.daysLeft <= 3
+                  return (
+                    <li key={`${m.id}-${m.date}`} className="relative flex gap-3 rounded-sm border border-line bg-surface p-3.5">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          'mt-1.5 size-2.5 shrink-0 rounded-full ring-4',
+                          m.id === 'deadline' ? 'bg-danger ring-danger/15' : late ? 'bg-faint ring-line-soft' : soon ? 'bg-brand ring-brand/15' : 'bg-ink/40 ring-line-soft',
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                          <p className={cn('text-sm font-semibold', m.id === 'deadline' ? 'text-ink' : 'text-body')}>{m.label}</p>
+                          <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-xs px-1.5 py-0.5 text-[11px] font-medium tabular-nums', late ? 'bg-danger/10 text-danger' : soon ? 'bg-brand-soft text-brand-press' : 'bg-subtle text-muted')}>
+                            <Calendar aria-hidden className="size-3" />
+                            {formatShort(m.date)} · {m.daysLeft < 0 ? `${-m.daysLeft}d late` : m.daysLeft === 0 ? 'today' : `in ${m.daysLeft}d`}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs leading-5 text-muted">{m.detail}</p>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <Button size="sm" variant="outline" onClick={addToCalendar} icon={<Calendar className="size-3.5" />}>
+                  Add all {milestones.length} to calendar
+                </Button>
+                <p className="text-xs leading-5 text-muted">One .ics file. Reminders at 1 and 3 days before the deadline.</p>
               </div>
             </Panel>
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 import { addDays } from '../src/lib/dates'
-import { buildIcs, computeDeadlines, recomputeSchedule } from '../src/lib/agent/deadlines'
+import { buildIcs, buildMilestones, buildPlan, computeDeadlines, recomputeSchedule } from '../src/lib/agent/deadlines'
 import { PLAYBOOKS } from '../src/lib/agent/playbooks'
 import { classify, extractRules, fillTemplate, placeholdersIn } from '../src/lib/agent/rules'
 import { SAMPLES, sampleById } from '../src/lib/agent/samples'
@@ -137,6 +137,27 @@ describe('deadline engine', () => {
     expect(ics).toContain('BEGIN:VCALENDAR')
     expect(ics).toContain('DTSTART;VALUE=DATE:20270117')
     expect(ics).toContain('TRIGGER:-P3D')
+  })
+
+  test('reminder timeline runs in order and ends on the deadline', () => {
+    const r = rulesResult('itr')
+    r.plan = buildPlan(PLAYBOOKS['itr-143-1'], r.deadlines, '2026-12-26')
+    const ms = buildMilestones(r, '2026-12-26')
+    expect(ms.length).toBeGreaterThanOrEqual(3)
+    expect(ms.map((m) => m.date)).toEqual([...ms.map((m) => m.date)].sort())
+    expect(ms[ms.length - 1].id).toBe('deadline')
+    expect(ms[ms.length - 1].date).toBe('2027-01-17')
+    expect(ms.find((m) => m.id === 'check')!.date).toBe('2027-01-16')
+    expect(ms.every((m) => typeof m.daysLeft === 'number')).toBe(true)
+  })
+
+  test('calendar export carries every dated step as its own event', () => {
+    const r = rulesResult('itr')
+    r.plan = buildPlan(PLAYBOOKS['itr-143-1'], r.deadlines, '2026-12-26')
+    const ics = buildIcs(r)
+    expect((ics.match(/BEGIN:VEVENT/g) ?? []).length).toBeGreaterThanOrEqual(3)
+    expect(ics).toContain('SUMMARY:Deadline:')
+    expect(ics).toContain('SUMMARY:Step 1:')
   })
 })
 

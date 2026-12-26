@@ -129,6 +129,34 @@ const TRUST: Array<{ icon: LucideIcon; title: string; body: string }> = [
   },
 ]
 
+const VERSUS: Array<{ title: string; chat: string; kaghaz: string }> = [
+  {
+    title: 'The date',
+    chat: 'It counts the days in its head. It can be a day off, and you would never know.',
+    kaghaz: 'Code counts from the date on your notice. The 30 and 60-day rules are covered by tests.',
+  },
+  {
+    title: 'The proof',
+    chat: 'A paragraph you have to trust.',
+    kaghaz: 'Seven named steps, the rule behind each deadline and the official link for each claim.',
+  },
+  {
+    title: 'Tomorrow',
+    chat: 'The tab closes and the letter is gone.',
+    kaghaz: 'A saved case: dates, ticked tasks, your draft, and reminders in your own calendar.',
+  },
+  {
+    title: 'Your details',
+    chat: 'Your PAN, address and demand go into a chat history on someone else\u2019s server.',
+    kaghaz: 'The case stays in this browser. Only the notice text goes out, for one reading.',
+  },
+  {
+    title: 'When the AI is down',
+    chat: 'You wait \u2014 or you get a confident, made-up date.',
+    kaghaz: 'Built-in rules still give you the deadline, the plan and the reply.',
+  },
+]
+
 const FAQ: Array<{ q: string; a: string }> = [
   {
     q: 'Is this legal advice?',
@@ -473,6 +501,55 @@ export function Landing() {
           </div>
         </section>
 
+        {/* Why not a chatbot */}
+        <section id="why" className="scroll-mt-20 border-b border-line py-16 sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="max-w-3xl">
+              <p className="text-2xs font-semibold tracking-[0.18em] text-brand uppercase">The fair question</p>
+              <h2 className="mt-2 font-display text-[34px] leading-[1.08] font-semibold tracking-[-0.03em] text-ink text-balance sm:text-5xl">
+                Why not just ask a chatbot?
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-body sm:text-lg">
+                A good chatbot reads a notice well. It is a fine reader and a poor desk. A notice is not a question — it is a date you must not miss, a reply in a set form, and a paper trail you may need later.
+              </p>
+            </div>
+
+            <div className="mt-10 overflow-hidden rounded-lg border border-line bg-surface shadow-card">
+              <div className="hidden grid-cols-[0.7fr_1fr_1fr] gap-4 border-b border-line bg-canvas px-5 py-3 text-[11px] font-semibold tracking-[0.1em] text-muted uppercase sm:grid">
+                <span>What you need</span>
+                <span>A chat window</span>
+                <span className="text-brand">Kaghaz</span>
+              </div>
+              <ul className="divide-y divide-line-soft">
+                {VERSUS.map((row) => (
+                  <li key={row.title} className="grid gap-2 px-5 py-4 sm:grid-cols-[0.7fr_1fr_1fr] sm:gap-4">
+                    <p className="text-sm font-semibold text-ink">{row.title}</p>
+                    <p className="flex gap-2 text-sm leading-6 text-muted">
+                      <span aria-hidden className="mt-0.5 shrink-0 text-faint">
+                        —
+                      </span>
+                      {row.chat}
+                    </p>
+                    <p className="flex gap-2 text-sm leading-6 text-body">
+                      <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-free" />
+                      {row.kaghaz}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <p className="rounded-sm border border-brand/25 bg-brand-tint px-5 py-4 font-display text-xl leading-7 font-semibold text-ink">
+                A chatbot answers a question. Kaghaz owns a deadline.
+              </p>
+              <p className="rounded-sm border border-line bg-surface/70 px-5 py-4 text-sm leading-6 text-body">
+                Use both. Ask a chatbot to explain the law. Keep Kaghaz to make sure the reply goes out on time, in the right form, with a record that it did. We are not claiming a chatbot cannot read a letter. We are saying a letter needs dates, proof and a reminder — that is a product, not a prompt.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* FAQ */}
         <section className="border-b border-line py-16 sm:py-24">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
@@ -536,6 +613,9 @@ export function Landing() {
               </a>
               <a href="#trust" className="hover:text-brand">
                 Trust
+              </a>
+              <a href="#why" className="hover:text-brand">
+                Why not a chatbot
               </a>
               <Link href="/app" className="hover:text-brand">
                 Open app
