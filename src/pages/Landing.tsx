@@ -315,7 +315,7 @@ export function Landing() {
         {/* Reads ribbon */}
         <div className="border-b border-line bg-surface/60">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3.5 text-xs sm:px-6">
-            <span className="font-semibold tracking-[0.1em] text-muted uppercase">Reads today</span>
+            <span className="font-semibold tracking-[0.1em] text-muted uppercase">Samples</span>
             {NOTICE_CARDS.map((card) => (
               <a key={card.sampleId} href={`/app?sample=${card.sampleId}`} className="flex items-center gap-1.5 font-medium text-body underline decoration-line underline-offset-4 transition-colors hover:text-brand">
                 {card.name.replace(' u/s 143(1)', ' 143(1)').replace(' u/s 13(2)', ' 13(2)')}

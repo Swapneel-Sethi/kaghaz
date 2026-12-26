@@ -69,9 +69,9 @@ function downloadFile(name: string, content: string, type: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function Panel({ kicker, title, action, children, className }: { kicker: string; title: string; action?: ReactNode; children: ReactNode; className?: string }) {
+function Panel({ kicker, title, action, children, className, id }: { kicker: string; title: string; action?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <Card className={cn('min-w-0 p-5 sm:p-6', className)}>
+    <Card id={id} className={cn('min-w-0 scroll-mt-20 p-5 sm:p-6', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">{kicker}</p>
@@ -129,6 +129,7 @@ export function CaseView({ id }: { id: string }) {
   const milestones = buildMilestones(result)
   const totalTasks = result.plan.length
   const doneTasks = result.plan.filter((t) => c.tasks[t.id]).length
+  const nextTask = result.plan.find((t) => !c.tasks[t.id]) ?? null
 
   function persistDraft() {
     if (!c || draft === c.draftBody) return
@@ -209,12 +210,17 @@ export function CaseView({ id }: { id: string }) {
   return (
     <AppShell>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
+        <div>
+          <div className="flex items-center justify-between gap-3">
             <Link href="/app" className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold text-muted transition-colors hover:text-brand">
               <ArrowLeft aria-hidden className="size-3.5" /> All cases
             </Link>
-            <p className="mt-4 text-2xs font-semibold tracking-[0.16em] text-brand uppercase">
+            <Button variant="ghost" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmDelete(true)}>
+              Delete
+            </Button>
+          </div>
+          <div className="mt-4 min-w-0">
+            <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">
               Case file{c.sampleId ? ' · sample notice' : ''}
             </p>
             <h1 className="mt-1 font-display text-[32px] leading-[1.08] font-semibold tracking-[-0.025em] text-ink sm:text-[40px] sm:leading-[44px]">{c.title}</h1>
@@ -226,14 +232,6 @@ export function CaseView({ id }: { id: string }) {
               <Badge tone="slate">confidence: {result.notice.confidence}</Badge>
               <span className="text-xs text-muted">Opened {formatShort(c.createdAt.slice(0, 10))}</span>
             </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" icon={<Calendar className="size-3.5" />} onClick={addToCalendar}>
-              Add to calendar
-            </Button>
-            <Button variant="danger" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmDelete(true)}>
-              Delete
-            </Button>
           </div>
         </div>
 
@@ -255,9 +253,36 @@ export function CaseView({ id }: { id: string }) {
           </div>
         )}
 
+        <div className="mt-5 flex flex-col gap-2 rounded-sm border border-line bg-surface px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
+          <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">Do this next</p>
+          {nextTask ? (
+            <>
+              <p className="min-w-0 flex-1 text-sm font-medium text-ink">
+                {nextTask.title}
+                {nextTask.due && <span className="ml-2 text-xs font-normal whitespace-nowrap text-muted tabular-nums">by {formatShort(nextTask.due)}</span>}
+              </p>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => toggleTask(nextTask.id)}
+                  className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-brand hover:text-brand-hover"
+                >
+                  <Check aria-hidden className="size-4" />
+                  Mark done
+                </button>
+                <a href="#plan" className="text-sm font-medium text-muted underline decoration-line underline-offset-2 hover:text-ink">
+                  All {totalTasks} steps
+                </a>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm font-medium text-ink">Every step is done. Keep the acknowledgement with the case file.</p>
+          )}
+        </div>
+
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="grid min-w-0 gap-5">
-            <Panel kicker="What this is" title={result.playbookName}>
+            <Panel kicker="What this is" title="What it means for you">
               <p className="text-base leading-7 text-body">{result.verdict}</p>
               <div className="mt-4 grid gap-3">
                 {result.whatItMeans.map((p, i) => (
@@ -352,18 +377,6 @@ export function CaseView({ id }: { id: string }) {
                 </p>
               )}
 
-              <div className="mt-4 grid gap-2">
-                {result.deadlines.map((d) => (
-                  <div key={d.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-sm border border-line-soft px-3.5 py-2.5">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink">{d.label}</p>
-                      <p className="text-xs leading-5 text-muted">{d.rule}</p>
-                    </div>
-                    <p className="text-sm font-semibold tabular-nums text-body">{d.date ? formatLong(d.date) : '—'}</p>
-                  </div>
-                ))}
-              </div>
-
               <div className="mt-4 border-t border-line-soft pt-4">
                 <button
                   type="button"
@@ -414,11 +427,7 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </Panel>
 
-            <Panel
-              kicker="The countdown"
-              title="What to do, and when"
-              action={<span className="text-sm font-medium tabular-nums text-muted">{milestones.length} dates</span>}
-            >
+                        <Panel kicker="The countdown" title="Every date, in order" action={<span className="text-sm font-medium tabular-nums text-muted">{milestones.length} dates</span>}>
               <p className="text-sm leading-6 text-body">
                 A chat forgets your letter the moment the tab closes. These dates stay in the case, and one calendar file puts every step and reminder in your phone.
               </p>
@@ -501,7 +510,7 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </Panel>
 
-            <Panel kicker="Your move" title="Action plan" action={<span className="text-sm font-medium tabular-nums text-muted">{doneTasks} of {totalTasks} done</span>}>
+            <Panel id="plan" kicker="Your move" title="Action plan" action={<span className="text-sm font-medium tabular-nums text-muted">{doneTasks} of {totalTasks} done</span>}>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle" role="presentation">
                 <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${totalTasks ? (doneTasks / totalTasks) * 100 : 0}%` }} />
               </div>
@@ -598,9 +607,9 @@ export function CaseView({ id }: { id: string }) {
             </Panel>
 
             <Panel kicker="Receipts" title="Where this comes from">
-              <ul className="grid gap-2">
+              <ul className="grid grid-cols-1 gap-2">
                 {result.sources.map((source) => (
-                  <li key={source.url}>
+                  <li key={source.url} className="min-w-0">
                     <a
                       href={source.url}
                       target="_blank"
@@ -675,9 +684,23 @@ export function CaseView({ id }: { id: string }) {
                 <p className="mt-3 text-xs leading-5 text-muted">Answers use only this notice and its playbook. They are general information, not legal advice.</p>
               )}
             </Panel>
+
+            <Panel kicker="Source document" title="Notice text">
+              {c.rawText ? (
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-body hover:border-brand/40">
+                    <span>Show the text Kaghaz read</span>
+                    <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <pre className="mt-2 max-h-96 overflow-auto rounded-sm border border-line bg-canvas p-3 font-sans text-xs leading-5 break-words whitespace-pre-wrap text-body">{c.rawText}</pre>
+                </details>
+              ) : (
+                <p className="text-xs leading-5 text-muted">This case was read from a photo. Kaghaz does not keep the image; only the extracted facts are saved.</p>
+              )}
+            </Panel>
           </div>
 
-          <aside className="grid min-w-0 gap-5">
+          <aside className="grid min-w-0 gap-5 lg:sticky lg:top-20 lg:self-start">
             <Card className="min-w-0 p-5 sm:p-6">
               <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">Agent run</p>
               <h2 className="mt-1 font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">How Kaghaz got here</h2>
@@ -694,21 +717,6 @@ export function CaseView({ id }: { id: string }) {
               </p>
             </Card>
 
-            <Card className="min-w-0 p-5 sm:p-6">
-              <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">Source document</p>
-              <h2 className="mt-1 font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">Notice text</h2>
-              {c.rawText ? (
-                <details className="group mt-3">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-body hover:border-brand/40">
-                    <span>Show the text Kaghaz read</span>
-                    <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <pre className="mt-2 max-h-96 overflow-auto rounded-sm border border-line bg-canvas p-3 font-sans text-xs leading-5 break-words whitespace-pre-wrap text-body">{c.rawText}</pre>
-                </details>
-              ) : (
-                <p className="mt-3 text-xs leading-5 text-muted">This case was read from a photo. Kaghaz does not keep the image; only the extracted facts are saved.</p>
-              )}
-            </Card>
           </aside>
         </div>
       </main>
