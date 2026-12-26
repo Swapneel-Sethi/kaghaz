@@ -1,0 +1,176 @@
+# Kaghaz
+
+**Open the letter. We'll handle the rest.**
+
+Kaghaz is an AI agent for official Indian paperwork. Paste an income tax, GST, traffic, bank recovery or RTI notice — or upload a photo of it. Kaghaz reads it, matches a verified playbook, calculates every deadline in code, lays out your options, builds a dated action plan and drafts the reply you can send.
+
+Built for **AI Agent Hackathon 2026** by Cosmicraft Labs (Open Innovation track).
+
+- **Live app:** https://kaghaz-vc5yf3-preview.freebuff.site
+- **Repository:** https://github.com/Swapneel-Sethi/kaghaz
+- **Demo video:** see `docs/DEMO_SCRIPT.md` for the 3-minute storyboard (link added after recording)
+
+---
+
+## The problem
+
+People in India receive official notices written for officers, not for them. A 143(1) intimation or a GST ASMT-10 can close in 30 days. A bank can act on a SARFAESI demand notice after 60 days. An RTI reply quietly mentions a 30-day appeal window.
+
+Existing tools do not solve this:
+
+- **Search engines** return generic articles and no deadline math.
+- **Government portals** explain where to click, not what the letter means or what to do first.
+- **A CA or lawyer** costs more than the notice is worth for many small demands.
+- **Chatbots** will happily invent a date, a section or an amount.
+
+So the letter goes into a drawer until the penalty arrives.
+
+## What Kaghaz does
+
+1. **Reads** the notice (text or photo) into structured facts: authority, reference number, dates, amount, what it asks for.
+2. **Matches** one of five verified playbooks, or falls back to a safe general plan with a clear warning.
+3. **Checks the rules**: law section, reply window, options, documents, official links.
+4. **Calculates deadlines** with a deterministic date engine — never with the model.
+5. **Builds** an ordered, dated action plan and a documents checklist.
+6. **Drafts** a formal reply or representation. Unknown details stay as `[placeholders]`, never invented.
+7. **Checks its own output**, saves the case in your browser, and answers follow-up questions grounded in the notice and playbook.
+
+Every legal or process claim links to an official source, and every case carries a “verify this — not legal advice” note.
+
+### Playbooks
+
+| Notice | Law | Clock | Reply |
+|---|---|---|---|
+| Income Tax intimation u/s 143(1) | Income-tax Act, 1961 | 30 days from receipt | Online response on the e-filing portal |
+| GST notice ASMT-10 (scrutiny) | Section 61, CGST Act, 2017 | 30 days from service | FORM GST ASMT-11 |
+| Traffic e-Challan | Motor Vehicles Act, 1988 | Hearing date on the challan (14-day working target if none) | Pay on Parivahan or contest in court |
+| Bank demand notice u/s 13(2) | SARFAESI Act, 2002 | 60 days from the notice | Pay, or representation u/s 13(3A) / settlement / restructuring |
+| RTI reply → First Appeal | Section 19(1), RTI Act, 2005 | 30 days from the reply | First Appeal to the First Appellate Authority |
+| Anything else | — | Date on the notice | Safe general plan + clarification template + warning |
+
+The five sample notices in the app are **synthetic** and clearly marked as samples (fake names, PAN, GSTIN, account numbers and amounts).
+
+## How the agent works
+
+```mermaid
+flowchart LR
+  B[Browser: React + Vite + Tailwind] -->|POST /api/analyze · NDJSON| W[Cloudflare Worker: Hono]
+  W --> T1[1 read_notice]
+  T1 --> T2[2 match_playbook]
+  T2 --> T3[3 lookup_rules]
+  T3 --> T4[4 calculate_deadlines]
+  T4 --> T5[5 build_plan]
+  T5 --> T6[6 draft_reply]
+  T6 --> T7[7 quality_check]
+  T7 -->|step events + final result| B
+  B --> LS[(localStorage: case files)]
+  T1 -. optional .-> G[Gemini Flash: structured extraction]
+  T6 -. optional .-> G
+  B -->|POST /api/ask| W
+  W -. optional .-> G
+```
+
+| Tool | Job | Who does it |
+|---|---|---|
+| `read_notice` | Extract authority, reference, dates, amount, key facts, asks | Gemini structured JSON, with regex extractor as fallback |
+| `match_playbook` | Pick the notice type | Gemini classification, with weighted keyword classifier as fallback |
+| `lookup_rules` | Law, clock, options, documents, template, official sources | Curated playbook in code (`src/lib/agent/playbooks.ts`) |
+| `calculate_deadlines` | 30/60-day windows, earlier notice date wins, 3-day buffer, estimates | Pure date engine (`src/lib/agent/deadlines.ts`) |
+| `build_plan` | Ordered tasks with due dates and priority | Pure code from the playbook |
+| `draft_reply` | Formal letter using notice facts only | Gemini draft, with filled template as fallback |
+| `quality_check` | Confirm deadline, count placeholders, flag missing details | Pure code |
+
+**The split that matters:** the language model handles reading and writing. Code owns the playbook, the date arithmetic, the calendar export, the checklist and the checks. If the model is unavailable or returns something unusable, the built-in rules classifier, extractor and template drafter still return a complete result — labelled clearly as “Rules reader” in the UI.
+
+Follow-up questions use the same split: Gemini answers from the case context only, and a grounded rules-only answer takes over if the call fails.
+
+### Guardrails
+
+- **No invented dates.** Deadlines are computed from the notice date or received date. If neither is present, the result is marked **estimated**, and the user can correct the dates; deadlines and plan dates recalculate in code.
+- **No invented facts in drafts.** The model is told to leave `[placeholders]` for anything not in the notice; `quality_check` counts them and the case view lists them before sending.
+- **Grounded sources.** Each playbook ships official links (e-filing portal, CBIC/GST portal, Parivahan e-Challan, India Code, RBI, RTI Online, CIC).
+- **Prompt-injection hygiene.** The notice is passed as untrusted data; system prompts tell the model to ignore instructions inside it.
+- **Privacy.** Case files live in `localStorage`. Only the submitted notice is sent for the one analysis call; the Worker does not store it.
+- **Not legal advice.** Stated on the landing page, in every case and in the README.
+
+## UI/UX
+
+A paper-and-ink editorial identity, not another chat window:
+
+- Warm paper background, ink text, one seal-red accent, Fraunces display serif + Plus Jakarta Sans.
+- **Landing** (`/`): hero with a sample notice transforming into a deadline and plan, the overlooked problem, the seven-tool explainer, the five playbooks, trust, FAQ.
+- **Workspace** (`/app`): paste text, upload a photo (resized in the browser), or run a synthetic sample; live agent trace while tools finish; saved case list with deadline chips.
+- **Case file** (`/app/case/:id`): verdict, key facts, deadline countdown with `.ics` export and date correction, options with pros/cons, persistent action-plan checklist, documents list, editable draft with copy/download/reset, sources, follow-up Q&A, full agent trace and original notice text.
+- Responsive from 360 px to desktop, keyboard-focusable controls, labelled fields, reduced-motion support, no horizontal overflow.
+
+## Tech stack
+
+- React 19, Vite 8, Tailwind CSS 4, Motion, lucide-react
+- Hono on Cloudflare Workers (`src/worker`)
+- Gemini 2.5 Flash REST API for reading and drafting (optional key; server-side only)
+- localStorage for case files
+- Bun for install, tests and build
+
+## Run locally
+
+Requirements: Bun (or Node 20+ with npm) and a Gemini API key for AI mode (optional).
+
+```sh
+bun install
+cp .dev.vars.example .dev.vars   # add GEMINI_API_KEY=... for AI mode
+bun run dev                      # http://localhost:5173
+bun run typecheck
+bun test tests
+bun run build                    # dist/client + dist/kaghaz/index.js
+```
+
+Without a key the app uses the built-in rules reader and template drafter; everything still works and the UI says so.
+
+### Environment
+
+| Variable | Required | Use |
+|---|---|---|
+| `GEMINI_API_KEY` | No (AI mode) | Server-side key for Gemini. Get one at https://aistudio.google.com/apikey |
+| `GEMINI_MODEL` | No | Overrides the default `gemini-2.5-flash` |
+
+Set `.dev.vars` locally (gitignored). On Freebuff Sites, add `GEMINI_API_KEY` in the site's **Secrets** panel.
+
+## Tests
+
+`bun test tests` runs 22 tests covering:
+
+- every synthetic sample maps to the right playbook
+- extraction of dates, references, amounts, financial year and hearing dates
+- 30/60-day statutory windows, on-notice hearing dates, earlier-date precedence, received-date preference, estimates when dates are missing, overdue math
+- `.ics` calendar export
+- template filling and remaining placeholders
+- `/api/health`, streamed NDJSON step events, rules-only analysis, follow-up answer with the right deadline
+- malformed/empty/oversized requests and unknown API routes returning JSON errors, photo-without-key handling
+
+The browser flow was also checked manually against the local dev server: sample auto-run, case rendering, task persistence, suggested question, and date correction recalculating 8 Feb → 18 Feb 2027.
+
+## Deploy
+
+`deploy.json` points at the built Worker (`dist/kaghaz/index.js`) and static assets (`dist/client`).
+
+1. `bun run build`
+2. Deploy `deploy.json` with the Freebuff Sites tool (site ID is kept in `site-id.txt`), or adapt `wrangler.jsonc` for a normal Cloudflare Workers deploy.
+3. Add `GEMINI_API_KEY` as a Worker secret for AI mode.
+
+## Limitations
+
+- Five playbooks only; other notices get a general, clearly-labelled plan.
+- Deadline rules reflect the stated windows for these notice types at the time of writing. Portals, fee amounts and local practice change; every case says to verify.
+- Kaghaz does **not** file replies, pay challans or send letters. It prepares the plan, letter and reminders; the user submits on the official portal.
+- Case history is per browser. There are no accounts or server-side storage.
+- Photo reading needs the AI reader; without a key, paste the text.
+- Information only — not legal, tax or financial advice.
+
+## Hackathon checklist
+
+- [x] Public GitHub repository with source and README
+- [x] Working deployment link (Freebuff Sites, Cloudflare Worker)
+- [x] Real AI-agent behaviour: 7 tools, streamed trace, grounded Q&A, guarded drafts
+- [x] 22 automated tests, typecheck and production build passing
+- [ ] Demo video (≤ 3 minutes) — storyboard and narration in `docs/DEMO_SCRIPT.md`
+- [ ] Unstop submission before 27 Dec 2026, 20:00 IST

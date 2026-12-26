@@ -1,0 +1,199 @@
+@import 'tailwindcss';
+
+/*
+  Kaghaz design tokens. Warm paper, ink, one seal-red accent.
+  `brand` (seal red) passes WCAG AA for text and buttons on paper and white.
+  `brand-bright` is decoration only (marks, large type).
+*/
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  /* Seal red (brand) */
+  --color-brand: #b93a24;
+  --color-brand-hover: #9f301d;
+  --color-brand-press: #862715;
+  --color-brand-bright: #c8432b;
+  --color-brand-soft: #f6e0da;
+  --color-brand-tint: #fbf1ed;
+
+  /* Paper + ink neutrals */
+  --color-paper: #f5efe3;
+  --color-paper-deep: #e9dfcc;
+  --color-ink: #1b1813;
+  --color-fg: #2a251d;
+  --color-body: #484135;
+  --color-muted: #6c6353;
+  --color-faint: #736a5a;
+  --color-line: #ddd2be;
+  --color-line-soft: #ebe3d3;
+  --color-surface: #fffdf8;
+  --color-canvas: #f5efe3;
+  --color-subtle: #ede5d5;
+  --color-navy: #1b1813;
+  --color-navy-2: #26221b;
+  --color-navy-line: #3a342a;
+
+  /* Status */
+  --color-free: #2f6b58;
+  --color-free-soft: #dcebe4;
+  --color-busy: #8c8475;
+  --color-busy-soft: #e8e1d3;
+  --color-teal: #2f6b58;
+  --color-teal-soft: #dcebe4;
+  --color-slate: #4b5563;
+  --color-slate-soft: #e7e5df;
+  --color-amber: #8a5a12;
+  --color-amber-icon: #c9861a;
+  --color-amber-soft: #f6e9cf;
+  --color-violet: #5b4b8a;
+  --color-violet-soft: #eae5f4;
+  --color-danger: #9a2a1c;
+  --color-danger-soft: #f6dfda;
+
+  /* Type scale (size / line-height) */
+  --text-2xs: 11px;
+  --text-2xs--line-height: 16px;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 15px;
+  --text-base--line-height: 24px;
+  --text-lg: 17px;
+  --text-lg--line-height: 26px;
+  --text-lead: 20px;
+  --text-lead--line-height: 32px;
+  --text-h3: 22px;
+  --text-h3--line-height: 30px;
+  --text-h2: 40px;
+  --text-h2--line-height: 48px;
+  --text-display: 80px;
+  --text-display--line-height: 88px;
+
+  /* Radii */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  /* Elevation (warm ink shadows) */
+  --shadow-soft: 0 1px 2px rgb(27 24 19 / 0.06), 0 4px 14px rgb(27 24 19 / 0.08);
+  --shadow-button: 0 1px 2px rgb(185 58 36 / 0.25), 0 6px 16px -4px rgb(185 58 36 / 0.45);
+  --shadow-card: 0 1px 2px rgb(27 24 19 / 0.05);
+  --shadow-pop: 0 12px 32px -8px rgb(27 24 19 / 0.2), 0 2px 6px rgb(27 24 19 / 0.07);
+  --shadow-window: 0 40px 80px -24px rgb(27 24 19 / 0.45), 0 12px 24px -12px rgb(27 24 19 / 0.25);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-pulse-ring: pulse-ring 1.6s var(--ease-out) infinite;
+  --animate-fade-in: fade-in 0.3s var(--ease-out) both;
+  --animate-pop: pop 0.35s var(--ease-spring) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-stamp: stamp 0.45s var(--ease-out) both;
+
+  @keyframes pulse-ring {
+    0% { transform: scale(0.8); opacity: 0.9; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200px 0; }
+    to { background-position: 200px 0; }
+  }
+  @keyframes stamp {
+    from { opacity: 0; transform: scale(1.25) rotate(-4deg); }
+    to { opacity: 1; transform: scale(1) rotate(-4deg); }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-ink);
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+@utility text-pretty {
+  text-wrap: pretty;
+}
+
+/* Loading placeholder. */
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-subtle) 0px, #fbf7ee 60px, var(--color-subtle) 120px) var(--color-subtle);
+  background-size: 400px 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Faint dotted paper backdrop. */
+@utility paper-dots {
+  background-image: radial-gradient(circle, rgb(27 24 19 / 0.08) 0.7px, transparent 0.7px);
+  background-size: 14px 14px;
+}
+
+/* Ruled paper lines for letter previews. */
+@utility ruled {
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgb(27 24 19 / 0.06) 31px, rgb(27 24 19 / 0.06) 32px);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

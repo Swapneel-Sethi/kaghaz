@@ -1,0 +1,376 @@
+import { useEffect, useRef, useState } from 'react'
+import { AlertTriangle, ArrowRight, Car, FileSearch, FileText, Landmark, Receipt, Sparkles, Upload, X, type LucideIcon } from 'lucide-react'
+
+import { AppShell } from './AppShell'
+import { Trace } from './Trace'
+import { Badge, type Tone } from '../components/Badge'
+import { Button } from '../components/Button'
+import { Card } from '../components/Card'
+import { Dialog } from '../components/Dialog'
+import { Segmented } from '../components/Segmented'
+import { Spinner } from '../components/Spinner'
+import { useToast } from '../components/Toast'
+import { analyzeStream, fileToImage } from '../lib/analyzeClient'
+import { diffDays } from '../lib/agent/deadlines'
+import { SAMPLES, sampleById, type Sample } from '../lib/agent/samples'
+import type { Step } from '../lib/agent/types'
+import { clearCases, createCase, useCases, type CaseFile, type CaseSource } from '../lib/caseStore'
+import { cn } from '../lib/cn'
+import { formatShort, todayKey } from '../lib/dates'
+import { Link, navigate, useSearch } from '../lib/router'
+
+type Mode = 'paste' | 'photo' | 'sample'
+
+type PickedImage = { data: string; mimeType: string; previewUrl: string; name: string }
+
+type RunPayload = {
+  text?: string
+  image?: { data: string; mimeType: string }
+  rawText: string
+  source: CaseSource
+  sampleId?: string | null
+}
+
+const sampleIcons: Record<string, LucideIcon> = {
+  itr: Receipt,
+  gst: FileText,
+  challan: Car,
+  sarfaesi: Landmark,
+  rti: FileSearch,
+}
+
+function deadlineChip(c: CaseFile): { tone: Tone; label: string } | null {
+  const primary = c.result.deadlines.find((d) => d.id === 'primary')
+  if (!primary?.date) return null
+  const days = diffDays(todayKey(), primary.date)
+  if (days < 0) return { tone: 'danger', label: `${-days}d overdue` }
+  if (days === 0) return { tone: 'danger', label: 'Due today' }
+  if (days <= 7) return { tone: 'brand', label: `${days}d left` }
+  return { tone: 'slate', label: `${days}d left` }
+}
+
+function caseProgress(c: CaseFile): { done: number; total: number } {
+  const total = c.result.plan.length
+  const done = c.result.plan.filter((t) => c.tasks[t.id]).length
+  return { done, total }
+}
+
+export function Workspace() {
+  const toast = useToast()
+  const cases = useCases()
+  const search = useSearch()
+  const autoRan = useRef(false)
+
+  const [mode, setMode] = useState<Mode>('paste')
+  const [text, setText] = useState('')
+  const [image, setImage] = useState<PickedImage | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [steps, setSteps] = useState<Step[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [confirmClear, setConfirmClear] = useState(false)
+
+  async function run(payload: RunPayload) {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    setSteps([])
+    try {
+      const result = await analyzeStream(
+        {
+          text: payload.text,
+          image: payload.image,
+          source: payload.source,
+        },
+        (step) => setSteps((prev) => [...prev, step]),
+      )
+      const file = createCase({ result, rawText: payload.rawText, source: payload.source, sampleId: payload.sampleId ?? null })
+      setBusy(false)
+      navigate(`/app/case/${file.id}`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not analyze this notice. Try again.')
+      setBusy(false)
+    }
+  }
+
+  // /app?sample=itr runs that sample once (used by the landing page links).
+  useEffect(() => {
+    if (autoRan.current) return
+    const sample = sampleById(new URLSearchParams(search).get('sample'))
+    if (!sample) return
+    autoRan.current = true
+    window.history.replaceState(null, '', '/app')
+    void run({ text: sample.text, rawText: sample.text, source: 'sample', sampleId: sample.id })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search])
+
+  async function pickImage(file: File | null) {
+    if (!file) return
+    setError(null)
+    try {
+      const picked = await fileToImage(file)
+      setImage({ ...picked, name: file.name })
+    } catch (err) {
+      setImage(null)
+      setError(err instanceof Error ? err.message : 'Could not read that photo. Paste the text instead.')
+    }
+  }
+
+  function submit() {
+    if (busy) return
+    if (mode === 'paste') {
+      const trimmed = text.trim()
+      if (trimmed.length < 40) {
+        setError('Paste at least a few lines of the notice so Kaghaz can read it.')
+        return
+      }
+      void run({ text: trimmed, rawText: trimmed, source: 'paste' })
+    } else if (mode === 'photo') {
+      if (!image) {
+        setError('Choose a photo of the notice first.')
+        return
+      }
+      void run({ image: { data: image.data, mimeType: image.mimeType }, rawText: '', source: 'image' })
+    }
+  }
+
+  function runSample(sample: Sample) {
+    void run({ text: sample.text, rawText: sample.text, source: 'sample', sampleId: sample.id })
+  }
+
+  function doClear() {
+    clearCases()
+    setConfirmClear(false)
+    toast({ tone: 'success', title: 'All cases cleared', body: 'Saved cases were removed from this browser.' })
+  }
+
+  return (
+    <AppShell showNew={false}>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="max-w-2xl">
+          <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">New notice</p>
+          <h1 className="mt-2 font-display text-[38px] leading-[1.05] font-semibold tracking-[-0.025em] text-ink sm:text-5xl">Start with the letter.</h1>
+          <p className="mt-3 text-base leading-7 text-body sm:text-lg">
+            Paste the text, upload a photo, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
+          </p>
+        </div>
+
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid min-w-0 gap-5">
+            <Card className="p-5 sm:p-6">
+              <Segmented<Mode>
+                label="Notice input"
+                value={mode}
+                onChange={(v) => {
+                  setMode(v)
+                  setError(null)
+                }}
+                className="w-full sm:w-auto"
+                options={[
+                  { value: 'paste', label: 'Paste text', icon: <FileText /> },
+                  { value: 'photo', label: 'Photo', icon: <Upload /> },
+                  { value: 'sample', label: 'Sample', icon: <Sparkles /> },
+                ]}
+              />
+
+              {mode === 'paste' && (
+                <div className="mt-5 grid gap-1.5">
+                  <label htmlFor="notice-text" className="text-xs font-semibold text-body">
+                    Notice text
+                  </label>
+                  <textarea
+                    id="notice-text"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    disabled={busy}
+                    rows={10}
+                    spellCheck={false}
+                    placeholder={'Paste the full notice here — the heading, reference number, dates, amount and what it asks you to do.\n\nExample: “Intimation under section 143(1) … demand of Rs. 18,450 … respond within 30 days.”'}
+                    className="min-h-[230px] w-full resize-y rounded-sm bg-surface p-3.5 text-sm leading-6 text-fg ring-1 ring-inset ring-line transition-shadow placeholder:text-faint hover:ring-[#cbbfa8] focus:ring-2 focus:ring-brand focus:outline-none disabled:bg-canvas"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                    <span>Invoices, demand notices, challans, RTI replies — plain text works best.</span>
+                    <span className="tabular-nums">{text.trim().length.toLocaleString('en-IN')} characters</span>
+                  </div>
+                </div>
+              )}
+
+              {mode === 'photo' && (
+                <div className="mt-5">
+                  {image ? (
+                    <div className="grid gap-3">
+                      <img src={image.previewUrl} alt="Preview of the notice photo you chose" className="max-h-80 w-full rounded-sm border border-line bg-subtle object-contain" />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="min-w-0 truncate text-xs text-muted">{image.name}</p>
+                        <Button variant="ghost" size="sm" icon={<X className="size-3.5" />} onClick={() => setImage(null)} disabled={busy}>
+                          Remove photo
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="notice-photo"
+                      className="grid cursor-pointer justify-items-center gap-2 rounded-sm border border-dashed border-line bg-canvas px-6 py-10 text-center transition-colors hover:border-brand/50 hover:bg-brand-tint focus-within:ring-2 focus-within:ring-brand"
+                    >
+                      <span aria-hidden className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
+                        <Upload className="size-5" />
+                      </span>
+                      <span className="text-sm font-semibold text-ink">Choose a photo of the notice</span>
+                      <span className="max-w-xs text-xs leading-5 text-muted">JPG, PNG or WEBP. Kaghaz resizes it in your browser before sending.</span>
+                      <input
+                        id="notice-photo"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        disabled={busy}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] ?? null
+                          e.target.value = ''
+                          void pickImage(file)
+                        }}
+                      />
+                    </label>
+                  )}
+                  <p className="mt-3 text-xs leading-5 text-muted">Photo reading uses the AI reader. If the reader is not available, paste the text of the notice instead.</p>
+                </div>
+              )}
+
+              {mode === 'sample' && (
+                <div className="mt-5 grid gap-2.5">
+                  <p className="text-xs leading-5 text-muted">Five synthetic notices, one for each playbook. Tap one and watch the agent work.</p>
+                  {SAMPLES.map((sample) => {
+                    const Icon = sampleIcons[sample.id] ?? FileText
+                    return (
+                      <button
+                        key={sample.id}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => runSample(sample)}
+                        className="group flex w-full items-start gap-3 rounded-sm border border-line bg-surface p-3.5 text-left transition-[border-color,background-color,box-shadow] hover:border-brand/40 hover:bg-brand-tint hover:shadow-soft disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-sm bg-brand-soft text-brand">
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-semibold text-ink">{sample.label}</span>
+                          <span className="mt-0.5 block text-[11px] font-medium text-muted">{sample.from}</span>
+                          <span className="mt-1 block text-xs leading-5 text-body">{sample.blurb}</span>
+                        </span>
+                        <ArrowRight aria-hidden className="mt-1 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              {error && (
+                <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-sm border border-danger/25 bg-danger-soft px-3.5 py-3 text-sm text-danger">
+                  <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  <p>{error}</p>
+                </div>
+              )}
+
+              {mode !== 'sample' && (
+                <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs leading-5 text-muted">No signup. Nothing is filed for you. Not legal advice.</p>
+                  <Button onClick={submit} loading={busy} disabled={busy} iconRight={<ArrowRight className="size-4" />}>
+                    {busy ? 'Reading the notice…' : 'Analyze notice'}
+                  </Button>
+                </div>
+              )}
+            </Card>
+
+            {busy && (
+              <Card className="p-5 sm:p-6" aria-live="polite">
+                <div className="flex items-center gap-2 text-2xs font-semibold tracking-[0.14em] text-brand uppercase">
+                  <Spinner className="size-3.5" /> Live agent run
+                </div>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">Reading your notice</h2>
+                <p className="mt-1 text-sm text-muted">Each tool reports here as it finishes. Usually 5–20 seconds with the AI reader.</p>
+                <div className={cn('mt-5', steps.length === 0 && 'opacity-90')}>
+                  <Trace steps={steps} live />
+                </div>
+              </Card>
+            )}
+          </div>
+
+          <aside className="grid min-w-0 gap-5">
+            <Card className="min-w-0 p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">Your cases</h2>
+                {cases.length > 0 && <Badge tone="slate">{cases.length}</Badge>}
+              </div>
+
+              {cases.length === 0 ? (
+                <div className="mt-3 rounded-sm border border-dashed border-line px-4 py-6 text-center">
+                  <p className="text-sm font-medium text-body">No cases yet.</p>
+                  <p className="mt-1 text-xs leading-5 text-muted">Analysed notices appear here and stay in this browser only.</p>
+                </div>
+              ) : (
+                <ul className="mt-3 grid gap-2.5">
+                  {cases.map((c) => {
+                    const chip = deadlineChip(c)
+                    const { done, total } = caseProgress(c)
+                    return (
+                      <li key={c.id}>
+                        <Link
+                          href={`/app/case/${c.id}`}
+                          className="block rounded-sm border border-line bg-surface p-3.5 transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-soft"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="text-sm leading-5 font-semibold text-ink">{c.title}</p>
+                            {chip && <Badge tone={chip.tone}>{chip.label}</Badge>}
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
+                            <span>{c.result.law.split(',')[0]}</span>
+                            <span aria-hidden>·</span>
+                            <span>{formatShort(c.createdAt.slice(0, 10))}</span>
+                            {total > 0 && (
+                              <>
+                                <span aria-hidden>·</span>
+                                <span className={cn(done === total && 'font-semibold text-free')}>{done === total ? 'All steps done' : `${done}/${total} steps`}</span>
+                              </>
+                            )}
+                          </div>
+                        </Link>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+
+              {cases.length > 0 && (
+                <button type="button" onClick={() => setConfirmClear(true)} className="mt-3 text-xs font-semibold text-muted underline decoration-line underline-offset-2 hover:text-danger">
+                  Clear all cases
+                </button>
+              )}
+            </Card>
+
+            <div className="rounded-sm border border-line bg-paper-deep/40 p-4">
+              <p className="text-xs font-semibold text-ink">Private by default</p>
+              <p className="mt-1 text-xs leading-5 text-muted">
+                Cases are saved in this browser’s local storage. Only the notice you submit is sent for analysis, and it is not stored on the server.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <Dialog
+        open={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        title="Clear all cases?"
+        description="This removes every saved case from this browser. It cannot be undone."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setConfirmClear(false)}>
+              Keep cases
+            </Button>
+            <Button variant="danger" onClick={doClear}>
+              Clear all
+            </Button>
+          </>
+        }
+      />
+    </AppShell>
+  )
+}
