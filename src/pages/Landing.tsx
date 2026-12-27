@@ -146,8 +146,8 @@ export function Landing() {
                 </div>
                 <ol className="grid">
                   {TOOLS.map((tool, i) => (
-                    <Reveal key={tool.tool} as="li" delay={i * 0.03}>
-                      <div className="grid gap-x-5 gap-y-1 border-b border-line-soft py-4 last:border-b-0 sm:grid-cols-[44px_1fr]">
+                    <Reveal key={tool.tool} as="li" delay={i * 0.03} className="border-b border-line-soft last:border-b-0">
+                      <div className="grid gap-x-5 gap-y-1 py-4 sm:grid-cols-[44px_1fr]">
                         <span className="label-caps pt-1.5 text-faint">{String(i + 1).padStart(2, '0')}</span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -260,8 +260,8 @@ export function Landing() {
 
             <div className="mt-12 grid border-t border-line sm:grid-cols-2 lg:grid-cols-4">
               {TRUST.map((item, i) => (
-                <Reveal key={item.title} delay={i * 0.05}>
-                  <article className="h-full border-b border-line px-0 py-6 sm:border-b-0 sm:pr-8 lg:border-r lg:pr-8 lg:pl-8 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0">
+                <Reveal key={item.title} delay={i * 0.05} className="border-b border-line py-6 sm:border-b-0 sm:pr-8 lg:border-r lg:border-line lg:pr-8 lg:pl-8 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0">
+                  <article className="h-full">
                     <span className="label-caps text-faint">{String(i + 1).padStart(2, '0')}</span>
                     <h3 className="mt-3 text-[22px] leading-[1.2] tracking-[-0.015em] text-ink">{item.title}</h3>
                     <p className="mt-2 text-sm leading-[1.5] text-muted">{item.body}</p>
