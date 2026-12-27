@@ -220,7 +220,7 @@ function icsEscape(text: string): string {
 
 type IcsEvent = { key: string; date: string; summary: string; description: string; alarmDays: number[] }
 
-/** Every dated step and the deadline, each as its own calendar event with reminders. */
+/** Every dated step, the last-day check and the deadline, each as its own calendar event with reminders. */
 export function buildIcs(result: AnalyzeResult): string {
   const primary = result.deadlines.find((d) => d.id === 'primary' && d.date)
   if (!primary?.date) return ''
@@ -246,6 +246,18 @@ export function buildIcs(result: AnalyzeResult): string {
       summary: `Finish the reply: ${result.notice.title}`,
       description: `${buffer.label}. ${buffer.note}\n${footer}`,
       alarmDays: [1],
+    })
+  }
+
+  // The countdown's "Last day to file online" (the day before the deadline).
+  const checkDate = addDays(primary.date, -1)
+  if (checkDate !== primary.date && checkDate !== buffer?.date) {
+    events.push({
+      key: 'check',
+      date: checkDate,
+      summary: `Last day to file online: ${result.notice.title}`,
+      description: `Submit on the official portal today and save the acknowledgement. Do not wait for the evening.\n${footer}`,
+      alarmDays: [],
     })
   }
 
