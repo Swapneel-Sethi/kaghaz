@@ -8,7 +8,6 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
 import { Segmented } from '../components/Segmented'
-import { Spinner } from '../components/Spinner'
 import { useToast } from '../components/Toast'
 import { analyzeStream, fileToImage } from '../lib/analyzeClient'
 import { diffDays } from '../lib/agent/deadlines'
@@ -145,18 +144,18 @@ export function Workspace() {
 
   return (
     <AppShell showNew={false}>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="max-w-2xl">
-          <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">New notice</p>
-          <h1 className="mt-2 font-display text-[38px] leading-[1.05] font-semibold tracking-[-0.025em] text-ink sm:text-5xl">Start with the letter.</h1>
-          <p className="mt-3 text-base leading-7 text-body sm:text-lg">
+      <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
+        <div className="max-w-3xl">
+          <p className="label-caps text-muted">New notice</p>
+          <h1 className="mt-4 text-[42px] leading-[0.95] font-normal tracking-[-0.035em] text-ink text-balance sm:text-[60px]">Start with the letter.</h1>
+          <p className="mt-5 max-w-xl text-base leading-[1.5] text-muted">
             Paste the text, upload a photo, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
           </p>
         </div>
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="grid min-w-0 gap-5">
-            <Card className="p-5 sm:p-6">
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid min-w-0 gap-6">
+            <Card className="p-5 sm:p-8">
               <Segmented<Mode>
                 label="Notice input"
                 value={mode}
@@ -173,8 +172,8 @@ export function Workspace() {
               />
 
               {mode === 'paste' && (
-                <div className="mt-5 grid gap-1.5">
-                  <label htmlFor="notice-text" className="text-xs font-semibold text-body">
+                <div className="mt-6 grid gap-2">
+                  <label htmlFor="notice-text" className="label-caps text-muted">
                     Notice text
                   </label>
                   <textarea
@@ -185,7 +184,7 @@ export function Workspace() {
                     rows={10}
                     spellCheck={false}
                     placeholder={'Paste the full notice here — the heading, reference number, dates, amount and what it asks you to do.\n\nExample: “Intimation under section 143(1) … demand of Rs. 18,450 … respond within 30 days.”'}
-                    className="min-h-[230px] w-full resize-y rounded-sm bg-surface p-3.5 text-sm leading-6 text-fg ring-1 ring-inset ring-line transition-shadow placeholder:text-faint hover:ring-[#cbbfa8] focus:ring-2 focus:ring-brand focus:outline-none disabled:bg-canvas"
+                    className="min-h-[240px] w-full resize-y rounded-sm border border-line bg-subtle p-4 text-sm leading-[1.65] text-ink transition-colors placeholder:text-faint hover:border-ink/30 focus:border-ink focus:bg-surface focus:outline-none disabled:bg-paper-deep"
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                     <span>Invoices, demand notices, challans, RTI replies — plain text works best.</span>
@@ -195,7 +194,7 @@ export function Workspace() {
               )}
 
               {mode === 'photo' && (
-                <div className="mt-5">
+                <div className="mt-6">
                   {image ? (
                     <div className="grid gap-3">
                       <img src={image.previewUrl} alt="Preview of the notice photo you chose" className="max-h-80 w-full rounded-sm border border-line bg-subtle object-contain" />
@@ -209,13 +208,13 @@ export function Workspace() {
                   ) : (
                     <label
                       htmlFor="notice-photo"
-                      className="grid cursor-pointer justify-items-center gap-2 rounded-sm border border-dashed border-line bg-canvas px-6 py-10 text-center transition-colors hover:border-brand/50 hover:bg-brand-tint focus-within:ring-2 focus-within:ring-brand"
+                      className="grid cursor-pointer justify-items-center gap-2 rounded-md border border-dashed border-line bg-canvas px-6 py-12 text-center transition-colors hover:border-ink/40 focus-within:border-ink"
                     >
-                      <span aria-hidden className="grid size-11 place-items-center rounded-full bg-brand-soft text-brand">
-                        <Upload className="size-5" />
+                      <span aria-hidden className="grid size-10 place-items-center rounded-sm bg-subtle text-ink">
+                        <Upload className="size-4" />
                       </span>
-                      <span className="text-sm font-semibold text-ink">Choose a photo of the notice</span>
-                      <span className="max-w-xs text-xs leading-5 text-muted">JPG, PNG or WEBP. Kaghaz resizes it in your browser before sending.</span>
+                      <span className="mt-1 text-base text-ink">Choose a photo of the notice</span>
+                      <span className="max-w-xs text-xs leading-[1.5] text-muted">JPG, PNG or WEBP. Kaghaz resizes it in your browser before sending.</span>
                       <input
                         id="notice-photo"
                         type="file"
@@ -230,48 +229,49 @@ export function Workspace() {
                       />
                     </label>
                   )}
-                  <p className="mt-3 text-xs leading-5 text-muted">Photo reading uses the AI reader. If the reader is not available, paste the text of the notice instead.</p>
+                  <p className="mt-3 text-xs leading-[1.5] text-muted">Photo reading uses the AI reader. If the reader is not available, paste the text of the notice instead.</p>
                 </div>
               )}
 
               {mode === 'sample' && (
-                <div className="mt-5 grid gap-2.5">
-                  <p className="text-xs leading-5 text-muted">Five synthetic notices, one for each playbook. Tap one and watch the agent work.</p>
-                  {SAMPLES.map((sample) => {
-                    const Icon = sampleIcons[sample.id] ?? FileText
-                    return (
-                      <button
-                        key={sample.id}
-                        type="button"
-                        disabled={busy}
-                        onClick={() => runSample(sample)}
-                        className="group flex w-full items-start gap-3 rounded-sm border border-line bg-surface p-3.5 text-left transition-[border-color,background-color,box-shadow] hover:border-brand/40 hover:bg-brand-tint hover:shadow-soft disabled:pointer-events-none disabled:opacity-60"
-                      >
-                        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-sm bg-brand-soft text-brand">
-                          <Icon className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-semibold text-ink">{sample.label}</span>
-                          <span className="mt-0.5 block text-[11px] font-medium text-muted">{sample.from}</span>
-                          <span className="mt-1 block text-xs leading-5 text-body">{sample.blurb}</span>
-                        </span>
-                        <ArrowRight aria-hidden className="mt-1 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
-                      </button>
-                    )
-                  })}
+                <div className="mt-6">
+                  <p className="text-sm leading-[1.5] text-muted">Five synthetic notices, one for each playbook. Tap one and watch the agent work.</p>
+                  <div className="mt-3 border-t border-line">
+                    {SAMPLES.map((sample, i) => {
+                      const Icon = sampleIcons[sample.id] ?? FileText
+                      return (
+                        <button
+                          key={sample.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => runSample(sample)}
+                          className="group flex w-full items-start gap-4 border-b border-line py-4 text-left transition-colors hover:bg-canvas disabled:pointer-events-none disabled:opacity-60"
+                        >
+                          <span className="label-caps w-6 shrink-0 pt-1.5 text-faint">{String(i + 1).padStart(2, '0')}</span>
+                          <Icon aria-hidden className="mt-1 size-4 shrink-0 text-muted" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base leading-[1.3] tracking-[-0.01em] text-ink">{sample.label}</span>
+                            <span className="mt-0.5 block text-xs text-muted">{sample.from}</span>
+                            <span className="mt-1 block text-sm leading-[1.45] text-muted">{sample.blurb}</span>
+                          </span>
+                          <ArrowRight aria-hidden className="mt-1.5 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               )}
 
               {error && (
-                <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-sm border border-danger/25 bg-danger-soft px-3.5 py-3 text-sm text-danger">
+                <div role="alert" className="mt-5 flex items-start gap-2.5 rounded-sm border border-danger/35 bg-danger-soft px-4 py-3 text-sm text-danger">
                   <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0" />
                   <p>{error}</p>
                 </div>
               )}
 
               {mode !== 'sample' && (
-                <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs leading-5 text-muted">No signup. Nothing is filed for you. Not legal advice.</p>
+                <div className="mt-7 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs leading-[1.5] text-muted">No signup. Nothing is filed for you. Not legal advice.</p>
                   <Button onClick={submit} loading={busy} disabled={busy} iconRight={<ArrowRight className="size-4" />}>
                     {busy ? 'Reading the notice…' : 'Analyze notice'}
                   </Button>
@@ -280,54 +280,51 @@ export function Workspace() {
             </Card>
 
             {busy && (
-              <Card className="p-5 sm:p-6" aria-live="polite">
-                <div className="flex items-center gap-2 text-2xs font-semibold tracking-[0.14em] text-brand uppercase">
-                  <Spinner className="size-3.5" /> Live agent run
+              <Card rule className="p-5 sm:p-8" aria-live="polite">
+                <div className="flex items-center gap-2">
+                  <span className="label-caps text-muted">Live agent run</span>
                 </div>
-                <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-ink">Reading your notice</h2>
-                <p className="mt-1 text-sm text-muted">Each tool reports here as it finishes. Usually 5–20 seconds with the AI reader.</p>
-                <div className={cn('mt-5', steps.length === 0 && 'opacity-90')}>
+                <h2 className="mt-3 text-[28px] leading-[1.1] tracking-[-0.02em] text-ink">Reading your notice</h2>
+                <p className="mt-2 text-sm text-muted">Each tool reports here as it finishes. Usually 5–20 seconds with the AI reader.</p>
+                <div className={cn('mt-6', steps.length === 0 && 'opacity-90')}>
                   <Trace steps={steps} live />
                 </div>
               </Card>
             )}
           </div>
 
-          <aside className="grid min-w-0 gap-5">
-            <Card className="min-w-0 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">Your cases</h2>
-                {cases.length > 0 && <Badge tone="slate">{cases.length}</Badge>}
+          <aside className="grid min-w-0 gap-6">
+            <Card className="min-w-0 p-5 sm:p-6">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 className="text-[22px] leading-[1.2] tracking-[-0.015em] text-ink">Your cases</h2>
+                {cases.length > 0 && <span className="label-caps text-muted">{cases.length} saved</span>}
               </div>
 
               {cases.length === 0 ? (
-                <div className="mt-3 rounded-sm border border-dashed border-line px-4 py-6 text-center">
-                  <p className="text-sm font-medium text-body">No cases yet.</p>
-                  <p className="mt-1 text-xs leading-5 text-muted">Analysed notices appear here and stay in this browser only.</p>
+                <div className="mt-4 rounded-md border border-dashed border-line px-4 py-8 text-center">
+                  <p className="text-sm text-ink">No cases yet.</p>
+                  <p className="mt-1 text-xs leading-[1.5] text-muted">Analysed notices appear here and stay in this browser only.</p>
                 </div>
               ) : (
-                <ul className="mt-3 grid gap-2.5">
+                <ul className="mt-3 divide-y divide-line border-t border-line">
                   {cases.map((c) => {
                     const chip = deadlineChip(c)
                     const { done, total } = caseProgress(c)
                     return (
                       <li key={c.id}>
-                        <Link
-                          href={`/app/case/${c.id}`}
-                          className="block rounded-sm border border-line bg-surface p-3.5 transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-soft"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm leading-5 font-semibold text-ink">{c.title}</p>
+                        <Link href={`/app/case/${c.id}`} className="group block py-3.5 transition-colors">
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm leading-[1.35] text-ink group-hover:underline group-hover:decoration-line group-hover:underline-offset-4">{c.title}</p>
                             {chip && <Badge tone={chip.tone}>{chip.label}</Badge>}
                           </div>
-                          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                             <span>{c.result.law.split(',')[0]}</span>
-                            <span aria-hidden>·</span>
+                            <span aria-hidden className="text-line">·</span>
                             <span>{formatShort(c.createdAt.slice(0, 10))}</span>
                             {total > 0 && (
                               <>
-                                <span aria-hidden>·</span>
-                                <span className={cn(done === total && 'font-semibold text-free')}>{done === total ? 'All steps done' : `${done}/${total} steps`}</span>
+                                <span aria-hidden className="text-line">·</span>
+                                <span className={cn(done === total && 'text-free')}>{done === total ? 'All steps done' : `${done}/${total} steps`}</span>
                               </>
                             )}
                           </div>
@@ -339,15 +336,15 @@ export function Workspace() {
               )}
 
               {cases.length > 0 && (
-                <button type="button" onClick={() => setConfirmClear(true)} className="mt-3 text-xs font-semibold text-muted underline decoration-line underline-offset-2 hover:text-danger">
+                <button type="button" onClick={() => setConfirmClear(true)} className="mt-4 text-xs text-muted underline decoration-line underline-offset-4 hover:text-danger">
                   Clear all cases
                 </button>
               )}
             </Card>
 
-            <div className="rounded-sm border border-line bg-paper-deep/40 p-4">
-              <p className="text-xs font-semibold text-ink">Private by default</p>
-              <p className="mt-1 text-xs leading-5 text-muted">
+            <div className="border-l-2 border-line pl-4">
+              <p className="label-caps text-muted">Private by default</p>
+              <p className="mt-1.5 text-xs leading-[1.55] text-muted">
                 Cases are saved in this browser’s local storage. Only the notice you submit is sent for analysis, and it is not stored on the server.
               </p>
             </div>

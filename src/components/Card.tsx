@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../lib/cn'
 
-/** White surface with a hairline border. `rule` adds the orange left accent. */
+/** Cream sheet on the paper field. Separation comes from value and rules, not shadow. */
 export function Card({
   rule,
   interactive,
@@ -13,9 +13,9 @@ export function Card({
   return (
     <div
       className={cn(
-        'relative rounded-sm border border-line bg-surface',
-        rule && 'overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand-bright',
-        interactive && 'transition-[box-shadow,border-color] duration-150 hover:border-[#d6d9df] hover:shadow-soft',
+        'relative rounded-lg border border-line bg-surface',
+        rule && 'overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent',
+        interactive && 'transition-colors duration-150 hover:border-ink/35',
         className,
       )}
       {...rest}
@@ -28,7 +28,7 @@ export function Card({
 export function CardTitle({ icon, children, action }: { icon?: ReactNode; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-fg">
+      <h2 className="flex items-center gap-2 text-sm font-medium text-ink">
         {icon}
         {children}
       </h2>

@@ -111,10 +111,10 @@ Follow-up questions use the same split: xKiro answers from the case context only
 
 ## UI/UX
 
-A paper-and-ink editorial identity, not another chat window:
+The interface is built from a published design system, not improvised: [`DESIGN.md`](./DESIGN.md) is the deepjudge.ai legal-tech template from opendesignmd.com (MIT).
 
-- Warm paper background, ink text, one seal-red accent, Fraunces display serif + Plus Jakarta Sans.
-- **Landing** (`/`): hero with a sample notice transforming into a deadline and plan, the overlooked problem, the seven-tool explainer, the five playbooks, trust, FAQ.
+- Warm paper field, white cream cards, charcoal stages (`#242422`), black controls and one thin lavender accent (`#9A86FF`). One serif family (Newsreader) carries every surface.
+- **Landing** (`/`): announcement line, centred charcoal navigation capsule, oversized serif statement, the ordered line-bar motif, then alternating dark and light chapters — seven tools on a cream sheet, five notice cards, the chatbot comparison as a row of cream cards, trust, FAQ, closing card.
 - **Workspace** (`/app`): paste text, upload a photo (resized in the browser), or run a synthetic sample; live agent trace while tools finish; saved case list with deadline chips.
 - **Case file** (`/app/case/:id`): verdict, key facts, deadline countdown with date correction, a **reminder timeline** (start, finish-early date, last day to file, window closes), options with pros/cons, persistent action-plan checklist, documents list, editable draft with copy/download/reset, sources, follow-up Q&A, full agent trace and original notice text. **Add to calendar** exports every dated step as its own `.ics` event with 1-day and 3-day alarms.
 - Responsive from 360 px to desktop, keyboard-focusable controls, labelled fields, reduced-motion support, no horizontal overflow.

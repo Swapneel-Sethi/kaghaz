@@ -5,13 +5,13 @@ import { cn } from '../lib/cn'
 export type Tone = 'brand' | 'teal' | 'slate' | 'amber' | 'violet' | 'free' | 'busy' | 'danger'
 
 export const toneClass: Record<Tone, string> = {
-  brand: 'bg-brand-soft text-brand-press',
-  teal: 'bg-teal-soft text-[#0c6f67]',
+  brand: 'bg-brand-soft text-[#3d3355]',
+  teal: 'bg-teal-soft text-teal',
   slate: 'bg-slate-soft text-slate',
   amber: 'bg-amber-soft text-amber',
   violet: 'bg-violet-soft text-violet',
-  free: 'bg-free-soft text-[#0b6b53]',
-  busy: 'bg-busy-soft text-[#4b5260]',
+  free: 'bg-free-soft text-free',
+  busy: 'bg-busy-soft text-busy',
   danger: 'bg-danger-soft text-danger',
 }
 
@@ -19,7 +19,7 @@ export function Badge({ tone = 'slate', dot, children, className }: { tone?: Ton
   return (
     <span
       className={cn(
-        'inline-flex h-5 shrink-0 items-center gap-1 rounded-xs px-1.5 text-2xs font-semibold whitespace-nowrap',
+        'inline-flex h-5 shrink-0 items-center gap-1.5 rounded-xs px-2 text-[10px] leading-none font-medium tracking-[0.08em] whitespace-nowrap uppercase',
         toneClass[tone],
         className,
       )}
@@ -30,9 +30,8 @@ export function Badge({ tone = 'slate', dot, children, className }: { tone?: Ton
   )
 }
 
-/** Square tinted chip behind an icon, as in the resource strip. */
+/** Square tinted chip behind an icon. */
 export function IconChip({ tone = 'slate', children, size = 'md' }: { tone?: Tone; children: ReactNode; size?: 'sm' | 'md' | 'lg' }) {
-  const iconTone: Partial<Record<Tone, string>> = { teal: 'text-teal', amber: 'text-amber-icon', brand: 'text-brand-bright' }
   return (
     <span
       aria-hidden
@@ -40,7 +39,6 @@ export function IconChip({ tone = 'slate', children, size = 'md' }: { tone?: Ton
         'inline-grid shrink-0 place-items-center rounded-sm [&>svg]:size-[55%]',
         size === 'sm' ? 'size-6' : size === 'md' ? 'size-7' : 'size-10 rounded-md',
         toneClass[tone],
-        iconTone[tone],
       )}
     >
       {children}

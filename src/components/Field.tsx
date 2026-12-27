@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '../lib/cn'
 
 const control =
-  'h-10 w-full rounded-sm bg-surface px-3 text-[14px] text-fg ring-1 ring-inset ring-line transition-shadow duration-150 placeholder:text-faint hover:ring-[#d0d4db] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:bg-canvas disabled:text-faint aria-[invalid=true]:ring-danger'
+  'h-10 w-full rounded-sm border border-line bg-subtle px-3 text-sm text-ink transition-colors duration-150 placeholder:text-faint hover:border-ink/30 focus-visible:border-ink focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/15 disabled:bg-paper-deep disabled:text-faint aria-[invalid=true]:border-danger'
 
 /** Label + control + hint/error. Pass the control as a render prop to get ids wired. */
 export function Field({
@@ -24,7 +24,7 @@ export function Field({
   const note = error || hint ? `${id}-note` : undefined
   return (
     <div className={cn('grid gap-1.5', className)}>
-      <label htmlFor={id} className="text-xs font-semibold text-body">
+      <label htmlFor={id} className="label-caps text-muted">
         {label}
       </label>
       {children({ id, 'aria-describedby': note, 'aria-invalid': error ? true : undefined })}

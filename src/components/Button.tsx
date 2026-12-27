@@ -8,36 +8,34 @@ export type ButtonVariant = 'primary' | 'soft' | 'outline' | 'ghost' | 'danger'
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-hover active:bg-brand-press disabled:bg-brand/45',
-  soft: 'bg-surface text-fg shadow-soft hover:shadow-pop hover:-translate-y-px active:translate-y-0 active:shadow-soft disabled:text-muted',
-  outline:
-    'bg-surface text-fg ring-1 ring-inset ring-line hover:bg-canvas hover:ring-[#d6d9df] active:bg-subtle disabled:text-faint disabled:bg-canvas',
-  ghost: 'text-body hover:bg-subtle hover:text-fg active:bg-line-soft disabled:text-faint',
-  danger: 'bg-surface text-danger ring-1 ring-inset ring-danger/30 hover:bg-danger-soft active:bg-danger/15 disabled:opacity-50',
+  primary: 'bg-brand text-surface hover:bg-brand-hover active:bg-brand-press disabled:bg-brand/40',
+  soft: 'bg-surface text-ink border border-line hover:border-ink/40 disabled:text-faint',
+  outline: 'bg-transparent text-ink border border-ink/30 hover:border-ink hover:bg-ink hover:text-surface disabled:border-line disabled:text-faint disabled:hover:bg-transparent disabled:hover:text-faint',
+  ghost: 'bg-transparent text-body hover:bg-subtle hover:text-ink disabled:text-faint',
+  danger: 'bg-transparent text-danger border border-danger/40 hover:bg-danger-soft disabled:opacity-50',
 }
 
 const sizes: Record<ButtonSize, string> = {
-  xs: 'h-7 px-2.5 text-xs gap-1 rounded-sm',
-  sm: 'h-8 px-3 text-sm gap-1.5 rounded-sm',
-  md: 'h-10 px-4 text-[14px] gap-2 rounded-sm',
-  lg: 'h-[46px] px-7 text-lg gap-2.5 rounded-xs',
+  xs: 'h-7 px-2.5 text-[11px]',
+  sm: 'h-8 px-3.5 text-[11px]',
+  md: 'h-10 px-5 text-xs',
+  lg: 'h-12 px-7 text-xs',
 }
 
 /** Static look of each interactive state, so /styleguide can show them side by side. */
 export const forcedState: Record<ButtonVariant, Record<'hover' | 'focus' | 'active', string>> = {
-  primary: { hover: '!bg-brand-hover', focus: 'outline-2 outline-offset-2 outline-brand', active: '!bg-brand-press scale-[0.98]' },
-  soft: { hover: '!shadow-pop -translate-y-px', focus: 'outline-2 outline-offset-2 outline-brand', active: 'scale-[0.98]' },
-  outline: { hover: '!bg-canvas !ring-[#d6d9df]', focus: 'outline-2 outline-offset-2 outline-brand', active: '!bg-subtle scale-[0.98]' },
-  ghost: { hover: '!bg-subtle !text-fg', focus: 'outline-2 outline-offset-2 outline-brand', active: '!bg-line-soft scale-[0.98]' },
-  danger: { hover: '!bg-danger-soft', focus: 'outline-2 outline-offset-2 outline-brand', active: '!bg-danger/15 scale-[0.98]' },
+  primary: { hover: '!bg-brand-hover', focus: 'outline-2 outline-offset-2 outline-ink', active: '!bg-brand-press' },
+  soft: { hover: '!border-ink/40', focus: 'outline-2 outline-offset-2 outline-ink', active: '!bg-subtle' },
+  outline: { hover: '!bg-ink !text-surface', focus: 'outline-2 outline-offset-2 outline-ink', active: '!bg-ink' },
+  ghost: { hover: '!bg-subtle !text-ink', focus: 'outline-2 outline-offset-2 outline-ink', active: '!bg-subtle' },
+  danger: { hover: '!bg-danger-soft', focus: 'outline-2 outline-offset-2 outline-ink', active: '!bg-danger-soft' },
 }
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', className?: string) {
   return cn(
-    'relative inline-flex select-none items-center justify-center whitespace-nowrap font-semibold tracking-[-0.01em]',
-    'transition-[background-color,box-shadow,transform,color] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none',
+    'relative inline-flex select-none items-center justify-center rounded-sm whitespace-nowrap',
+    'button-caps transition-colors duration-150 ease-out disabled:pointer-events-none',
     variants[variant],
-    variant === 'primary' && (size === 'md' || size === 'lg') && 'shadow-button disabled:shadow-none',
     sizes[size],
     className,
   )
@@ -114,7 +112,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        'relative inline-grid shrink-0 place-items-center rounded-md text-muted transition-colors duration-150 hover:bg-subtle hover:text-fg active:bg-line-soft disabled:opacity-40',
+        'relative inline-grid shrink-0 place-items-center rounded-sm text-muted transition-colors duration-150 hover:bg-subtle hover:text-ink active:bg-line-soft disabled:opacity-40',
         size === 'sm' ? 'size-10 md:size-8' : 'size-10',
         className,
       )}

@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 const icons = { success: CheckCircle2, error: AlertCircle, info: Info }
-const iconTone = { success: 'text-free', error: 'text-danger', info: 'text-slate' }
+const iconTone = { success: 'text-free', error: 'text-danger', info: 'text-muted' }
 
 export function ToastView({ item, onClose, static: isStatic }: { item: Omit<ToastItem, 'id'>; onClose?: () => void; static?: boolean }) {
   const Icon = icons[item.tone]
@@ -56,19 +56,19 @@ export function ToastView({ item, onClose, static: isStatic }: { item: Omit<Toas
     <motion.div
       layout={!isStatic}
       role={item.tone === 'error' ? 'alert' : 'status'}
-      initial={isStatic ? false : { opacity: 0, y: 16, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 24, transition: { duration: duration.fast } }}
+      initial={isStatic ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, transition: { duration: duration.fast } }}
       transition={{ duration: duration.base, ease }}
       className={cn(
-        'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border border-line bg-surface p-3.5 shadow-pop',
-        item.tone === 'error' && 'border-danger/30',
+        'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border border-line bg-surface p-4 shadow-pop',
+        item.tone === 'error' && 'border-danger/40',
       )}
     >
       <Icon aria-hidden className={cn('mt-0.5 size-[18px] shrink-0', iconTone[item.tone])} />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-fg">{item.title}</p>
-        {item.body && <p className="mt-0.5 text-xs text-muted">{item.body}</p>}
+        <p className="text-sm leading-5 font-medium text-ink">{item.title}</p>
+        {item.body && <p className="mt-0.5 text-xs leading-[1.45] text-muted">{item.body}</p>}
       </div>
       {item.action && (
         <button
@@ -77,13 +77,13 @@ export function ToastView({ item, onClose, static: isStatic }: { item: Omit<Toas
             item.action?.run()
             onClose?.()
           }}
-          className="-my-1 h-8 shrink-0 rounded-sm px-2 text-sm font-semibold text-brand hover:bg-brand-tint"
+          className="button-caps -my-1 h-8 shrink-0 rounded-sm px-2 text-ink hover:bg-subtle"
         >
           {item.action.label}
         </button>
       )}
       {onClose && (
-        <button type="button" aria-label="Dismiss" onClick={onClose} className="-m-1 grid size-8 shrink-0 place-items-center rounded-sm text-muted hover:bg-subtle hover:text-fg">
+        <button type="button" aria-label="Dismiss" onClick={onClose} className="-m-1 grid size-8 shrink-0 place-items-center rounded-sm text-muted hover:bg-subtle hover:text-ink">
           <X className="size-4" />
         </button>
       )}

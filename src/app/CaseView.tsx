@@ -71,16 +71,25 @@ function downloadFile(name: string, content: string, type: string) {
 
 function Panel({ kicker, title, action, children, className, id }: { kicker: string; title: string; action?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <Card id={id} className={cn('min-w-0 scroll-mt-20 p-5 sm:p-6', className)}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <Card id={id} className={cn('min-w-0 scroll-mt-28 p-5 sm:p-8', className)}>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">{kicker}</p>
-          <h2 className="mt-1 font-display text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-ink">{title}</h2>
+          <p className="label-caps text-muted">{kicker}</p>
+          <h2 className="mt-2 text-[28px] leading-[1.08] font-normal tracking-[-0.025em] text-ink sm:text-[34px]">{title}</h2>
         </div>
         {action}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-6">{children}</div>
     </Card>
+  )
+}
+
+function LabelValue({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="label-caps text-muted">{label}</dt>
+      <dd className="mt-1 text-sm leading-[1.45] break-words text-ink">{children}</dd>
+    </div>
   )
 }
 
@@ -104,13 +113,11 @@ export function CaseView({ id }: { id: string }) {
   if (!c) {
     return (
       <AppShell>
-        <main className="mx-auto grid max-w-2xl justify-items-center px-4 py-20 text-center">
-          <div className="grid size-12 place-items-center rounded-full bg-brand-soft text-brand">
-            <FileText aria-hidden className="size-5" />
-          </div>
-          <h1 className="mt-5 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">Case not found</h1>
-          <p className="mt-2 max-w-sm text-sm leading-6 text-muted">This case is not saved in this browser. It may have been deleted, or it was opened on another device.</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <main className="mx-auto grid max-w-2xl justify-items-center px-4 pt-24 pb-24 text-center sm:px-6">
+          <p className="label-caps text-muted">Case file</p>
+          <h1 className="mt-4 text-[44px] leading-[0.95] font-normal tracking-[-0.035em] text-ink">Case not found</h1>
+          <p className="mt-5 max-w-sm text-base leading-[1.5] text-muted">This case is not saved in this browser. It may have been deleted, or it was opened on another device.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/app">Open a notice</ButtonLink>
             <ButtonLink href="/" variant="outline">
               Home
@@ -209,22 +216,22 @@ export function CaseView({ id }: { id: string }) {
 
   return (
     <AppShell>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
         <div>
           <div className="flex items-center justify-between gap-3">
-            <Link href="/app" className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold text-muted transition-colors hover:text-brand">
+            <Link href="/app" className="inline-flex items-center gap-1.5 rounded-sm text-xs text-muted transition-colors hover:text-ink">
               <ArrowLeft aria-hidden className="size-3.5" /> All cases
             </Link>
             <Button variant="ghost" size="sm" icon={<Trash2 className="size-3.5" />} onClick={() => setConfirmDelete(true)}>
               Delete
             </Button>
           </div>
-          <div className="mt-4 min-w-0">
-            <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">
+          <div className="mt-5 min-w-0">
+            <p className="label-caps text-muted">
               Case file{c.sampleId ? ' · sample notice' : ''}
             </p>
-            <h1 className="mt-1 font-display text-[32px] leading-[1.08] font-semibold tracking-[-0.025em] text-ink sm:text-[40px] sm:leading-[44px]">{c.title}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <h1 className="mt-3 max-w-4xl text-[36px] leading-[0.98] font-normal tracking-[-0.035em] text-ink text-balance sm:text-[52px]">{c.title}</h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
               <Badge tone={urgencyInfo.tone} dot>
                 {urgencyInfo.label}
               </Badge>
@@ -236,113 +243,109 @@ export function CaseView({ id }: { id: string }) {
         </div>
 
         {result.mode === 'rules' && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-sm border border-amber/25 bg-amber-soft px-4 py-3 text-sm leading-6 text-amber">
+          <div className="mt-6 flex items-start gap-3 border-l-2 border-amber bg-amber-soft px-4 py-3.5 text-sm leading-[1.5] text-amber">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             <p>
-              <span className="font-semibold">Built-in rules were used for this run.</span> Kaghaz’s keyword reader, playbooks and date engine handled the notice when the AI reader was not available
+              <span className="font-medium">Built-in rules were used for this run.</span> Kaghaz’s keyword reader, playbooks and date engine handled the notice when the AI reader was not available
               {result.aiError ? ` (${result.aiError})` : ''}. The deadline, playbook and checklist come from the same tools.
             </p>
           </div>
         )}
         {result.mode === 'ai' && result.aiError && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-sm border border-amber/25 bg-amber-soft px-4 py-3 text-sm leading-6 text-amber">
+          <div className="mt-6 flex items-start gap-3 border-l-2 border-amber bg-amber-soft px-4 py-3.5 text-sm leading-[1.5] text-amber">
             <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
             <p>
-              <span className="font-semibold">The reply used the built-in template.</span> {result.aiError} Your plan and dates are unaffected.
+              <span className="font-medium">The reply used the built-in template.</span> {result.aiError} Your plan and dates are unaffected.
             </p>
           </div>
         )}
 
-        <div className="mt-5 flex flex-col gap-2 rounded-sm border border-line bg-surface px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
-          <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">Do this next</p>
+        <div className="mt-6 flex flex-col gap-2.5 rounded-lg border border-line bg-surface px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:px-6">
+          <p className="label-caps text-muted">Do this next</p>
           {nextTask ? (
             <>
-              <p className="min-w-0 flex-1 text-sm font-medium text-ink">
+              <p className="min-w-0 flex-1 text-[18px] leading-[1.3] tracking-[-0.015em] text-ink">
                 {nextTask.title}
-                {nextTask.due && <span className="ml-2 text-xs font-normal whitespace-nowrap text-muted tabular-nums">by {formatShort(nextTask.due)}</span>}
+                {nextTask.due && <span className="ml-2.5 text-xs tracking-normal whitespace-nowrap text-muted tabular-nums">by {formatShort(nextTask.due)}</span>}
               </p>
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => toggleTask(nextTask.id)}
-                  className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-brand hover:text-brand-hover"
-                >
+              <div className="flex items-center gap-5">
+                <button type="button" onClick={() => toggleTask(nextTask.id)} className="inline-flex items-center gap-1.5 text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
                   <Check aria-hidden className="size-4" />
                   Mark done
                 </button>
-                <a href="#plan" className="text-sm font-medium text-muted underline decoration-line underline-offset-2 hover:text-ink">
+                <a href="#plan" className="text-sm text-muted underline decoration-line underline-offset-4 hover:text-ink">
                   All {totalTasks} steps
                 </a>
               </div>
             </>
           ) : (
-            <p className="text-sm font-medium text-ink">Every step is done. Keep the acknowledgement with the case file.</p>
+            <p className="text-[18px] leading-[1.3] tracking-[-0.015em] text-ink">Every step is done. Keep the acknowledgement with the case file.</p>
           )}
         </div>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="grid min-w-0 gap-5">
+          <div className="grid min-w-0 gap-6">
             <Panel kicker="What this is" title="What it means for you">
-              <p className="text-base leading-7 text-body">{result.verdict}</p>
-              <div className="mt-4 grid gap-3">
+              <p className="max-w-3xl text-[19px] leading-[1.45] tracking-[-0.01em] text-ink">{result.verdict}</p>
+              <div className="mt-5 grid max-w-3xl gap-3">
                 {result.whatItMeans.map((p, i) => (
-                  <p key={i} className="text-sm leading-6 text-body">
+                  <p key={i} className="text-sm leading-[1.6] text-muted">
                     {p}
                   </p>
                 ))}
               </div>
 
               {result.notice.keyFacts.length > 0 && (
-                <dl className="mt-5 grid gap-x-6 gap-y-3 rounded-sm bg-canvas p-4 sm:grid-cols-2">
+                <dl className="mt-7 grid gap-x-8 gap-y-4 border-t border-line pt-5 sm:grid-cols-2">
                   {result.notice.keyFacts.map((fact) => (
-                    <div key={fact.label} className="min-w-0">
-                      <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{fact.label}</dt>
-                      <dd className="mt-0.5 text-sm font-medium break-words text-ink">{fact.value}</dd>
-                    </div>
+                    <LabelValue key={fact.label} label={fact.label}>
+                      {fact.value}
+                    </LabelValue>
                   ))}
                 </dl>
               )}
 
-              <div className="mt-5">
-                <h3 className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">The notice asks you to</h3>
-                <ul className="mt-2 grid gap-1.5">
-                  {result.notice.asks.map((askItem, i) => (
-                    <li key={i} className="flex gap-2 text-sm leading-6 text-body">
-                      <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-brand" />
-                      {askItem}
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-7 grid gap-6 border-t border-line pt-5 sm:grid-cols-2">
+                <div>
+                  <h3 className="label-caps text-muted">The notice asks you to</h3>
+                  <ul className="mt-3 grid gap-2">
+                    {result.notice.asks.map((askItem, i) => (
+                      <li key={i} className="flex gap-3 text-sm leading-[1.5] text-body">
+                        <span aria-hidden className="mt-[9px] h-px w-3 shrink-0 bg-ink/50" />
+                        {askItem}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="flex items-center gap-1.5 label-caps text-muted">
+                    <AlertTriangle aria-hidden className="size-3.5" /> If you ignore it
+                  </h3>
+                  <ul className="mt-3 grid gap-2">
+                    {result.ifIgnored.map((item, i) => (
+                      <li key={i} className="flex gap-3 text-sm leading-[1.5] text-body">
+                        <span aria-hidden className="mt-[9px] h-px w-3 shrink-0 bg-ink/50" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
               {result.notice.missing.length > 0 && (
-                <div className="mt-5 rounded-sm border border-amber/25 bg-amber-soft px-4 py-3 text-sm text-amber">
-                  <p className="font-semibold">Kaghaz could not find</p>
-                  <ul className="mt-1 grid gap-1">
+                <div className="mt-7 border-l-2 border-amber bg-amber-soft px-4 py-3.5 text-amber">
+                  <p className="label-caps">Kaghaz could not find</p>
+                  <ul className="mt-2 grid gap-1">
                     {result.notice.missing.map((m) => (
-                      <li key={m} className="flex gap-2 text-xs leading-5">
+                      <li key={m} className="flex gap-2 text-sm leading-[1.45]">
                         <span aria-hidden>·</span>
                         {m}
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1.5 text-xs leading-5">Check the notice and add them with “Correct the dates” below. Missing details stay as [placeholders] in your draft.</p>
+                  <p className="mt-2 text-xs leading-[1.5]">Check the notice and add them with “Correct the dates” below. Missing details stay as [placeholders] in your draft.</p>
                 </div>
               )}
-
-              <div className="mt-5 border-t border-line-soft pt-4">
-                <h3 className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-muted uppercase">
-                  <AlertTriangle aria-hidden className="size-3.5" /> If you ignore it
-                </h3>
-                <ul className="mt-2 grid gap-1.5">
-                  {result.ifIgnored.map((item, i) => (
-                    <li key={i} className="flex gap-2 text-sm leading-6 text-body">
-                      <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-ink/40" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </Panel>
 
             <Panel
@@ -359,37 +362,37 @@ export function CaseView({ id }: { id: string }) {
                 <div>
                   <p
                     className={cn(
-                      'font-display text-[40px] leading-[1.05] font-semibold tracking-[-0.02em] sm:text-[52px]',
-                      primaryDays != null && primaryDays < 0 ? 'text-danger' : primaryDays != null && primaryDays <= 7 ? 'text-brand' : 'text-ink',
+                      'text-[48px] leading-[0.95] font-normal tracking-[-0.035em] sm:text-[68px]',
+                      primaryDays != null && primaryDays < 0 ? 'text-danger' : 'text-ink',
                     )}
                   >
                     {countdown(primaryDays)}
                   </p>
-                  <p className="mt-2 text-base font-medium text-ink">{formatLong(primary.date)}</p>
-                  <p className="mt-1 text-sm text-muted">{primary.rule}</p>
+                  <p className="mt-4 text-[19px] leading-[1.3] tracking-[-0.01em] text-ink">{formatLong(primary.date)}</p>
+                  <p className="mt-1.5 max-w-xl text-sm leading-[1.5] text-muted">{primary.rule}</p>
                 </div>
               )}
-              <p className="mt-4 rounded-sm bg-canvas p-3.5 text-sm leading-6 text-body">{primary.note}</p>
+              <p className="mt-6 max-w-2xl border-l-2 border-accent pl-4 text-sm leading-[1.6] text-body">{primary.note}</p>
               {primary.provisional && (
-                <p className="mt-2 flex items-start gap-2 text-xs leading-5 text-amber">
+                <p className="mt-3 flex items-start gap-2 text-xs leading-[1.5] text-amber">
                   <AlertTriangle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                   Estimated — Kaghaz found no usable date on the notice. Correct the dates below to replace this estimate.
                 </p>
               )}
 
-              <div className="mt-4 border-t border-line-soft pt-4">
+              <div className="mt-6 border-t border-line pt-5">
                 <button
                   type="button"
                   aria-expanded={showDates}
                   onClick={() => setShowDates((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-sm text-sm font-semibold text-brand hover:text-brand-hover"
+                  className="inline-flex items-center gap-1.5 rounded-sm text-sm text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
                 >
                   {showDates ? <ChevronUp aria-hidden className="size-4" /> : <ChevronDown aria-hidden className="size-4" />}
                   Correct the dates
                 </button>
                 {showDates && (
-                  <div className="mt-3 rounded-sm bg-canvas p-4">
-                    <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="mt-4 rounded-md bg-canvas p-4 sm:p-5">
+                    <div className="grid gap-4 sm:grid-cols-3">
                       <Field label="Date on the notice" hint="Printed date">
                         {(p) => <Input {...p} type="date" value={dateDraft.noticeDate ?? ''} onChange={(e) => setDateDraft((d) => ({ ...d, noticeDate: e.target.value || null }))} />}
                       </Field>
@@ -400,10 +403,10 @@ export function CaseView({ id }: { id: string }) {
                         {(p) => <Input {...p} type="date" value={dateDraft.dueDateOnNotice ?? ''} onChange={(e) => setDateDraft((d) => ({ ...d, dueDateOnNotice: e.target.value || null }))} />}
                       </Field>
                     </div>
-                    <p className="mt-3 text-xs leading-5 text-muted">
+                    <p className="mt-4 text-xs leading-[1.5] text-muted">
                       Deadlines and plan dates are recalculated in code from these fields. Your draft text is not rewritten, so update any date you typed into it.
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="mt-4 flex flex-wrap gap-2">
                       <Button size="sm" onClick={applyDates} icon={<RotateCcw className="size-3.5" />}>
                         Recalculate
                       </Button>
@@ -427,60 +430,54 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </Panel>
 
-                        <Panel kicker="The countdown" title="Every date, in order" action={<span className="text-sm font-medium tabular-nums text-muted">{milestones.length} dates</span>}>
-              <p className="text-sm leading-6 text-body">
+            <Panel kicker="The countdown" title="Every date, in order" action={<span className="text-sm text-muted tabular-nums">{milestones.length} dates</span>}>
+              <p className="max-w-2xl text-sm leading-[1.6] text-muted">
                 A chat forgets your letter the moment the tab closes. These dates stay in the case, and one calendar file puts every step and reminder in your phone.
               </p>
-              <ol className="mt-4 grid gap-2.5">
+              <ol className="mt-5 border-t border-line">
                 {milestones.map((m) => {
                   const late = m.daysLeft < 0
                   const soon = m.daysLeft >= 0 && m.daysLeft <= 3
                   return (
-                    <li key={`${m.id}-${m.date}`} className="relative flex gap-3 rounded-sm border border-line bg-surface p-3.5">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          'mt-1.5 size-2.5 shrink-0 rounded-full ring-4',
-                          m.id === 'deadline' ? 'bg-danger ring-danger/15' : late ? 'bg-faint ring-line-soft' : soon ? 'bg-brand ring-brand/15' : 'bg-ink/40 ring-line-soft',
-                        )}
-                      />
+                    <li key={`${m.id}-${m.date}`} className="flex gap-4 border-b border-line py-4">
+                      <span aria-hidden className={cn('mt-2 h-2 w-2 shrink-0', m.id === 'deadline' ? 'bg-ink' : late ? 'bg-line' : soon ? 'bg-accent' : 'bg-ink/30')} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                          <p className={cn('text-sm font-semibold', m.id === 'deadline' ? 'text-ink' : 'text-body')}>{m.label}</p>
-                          <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-xs px-1.5 py-0.5 text-[11px] font-medium tabular-nums', late ? 'bg-danger/10 text-danger' : soon ? 'bg-brand-soft text-brand-press' : 'bg-subtle text-muted')}>
-                            <Calendar aria-hidden className="size-3" />
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                          <p className="text-[17px] leading-[1.3] tracking-[-0.01em] text-ink">{m.label}</p>
+                          <span className={cn('label-caps shrink-0 whitespace-nowrap tabular-nums', late ? 'text-danger' : soon ? 'text-ink' : 'text-muted')}>
                             {formatShort(m.date)} · {m.daysLeft < 0 ? `${-m.daysLeft}d late` : m.daysLeft === 0 ? 'today' : `in ${m.daysLeft}d`}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs leading-5 text-muted">{m.detail}</p>
+                        <p className="mt-1 text-sm leading-[1.5] text-muted">{m.detail}</p>
                       </div>
                     </li>
                   )
                 })}
               </ol>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Button size="sm" variant="outline" onClick={addToCalendar} icon={<Calendar className="size-3.5" />}>
                   Add all {milestones.length} to calendar
                 </Button>
-                <p className="text-xs leading-5 text-muted">One .ics file. Reminders at 1 and 3 days before the deadline.</p>
+                <p className="text-xs leading-[1.5] text-muted">One .ics file. Reminders at 1 and 3 days before the deadline.</p>
               </div>
             </Panel>
 
             <Panel kicker="Your choices" title="Ways forward">
-              <div className="grid gap-3">
+              <div className="grid gap-4">
                 {result.options.map((option) => (
-                  <article key={option.id} className={cn('rounded-sm border p-4', option.recommended ? 'border-brand/35 bg-brand-tint' : 'border-line bg-surface')}>
+                  <article key={option.id} className={cn('relative rounded-md border p-5 sm:p-6', option.recommended ? 'border-line bg-canvas' : 'border-line bg-surface')}>
+                    {option.recommended && <span aria-hidden className="absolute inset-y-0 left-0 w-[2px] rounded-l-md bg-accent" />}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-base font-semibold text-ink">{option.name}</h3>
+                      <h3 className="text-[20px] leading-[1.25] tracking-[-0.015em] text-ink">{option.name}</h3>
                       {option.recommended && <Badge tone="brand">Suggested</Badge>}
                     </div>
-                    <p className="mt-1.5 text-sm leading-6 text-body">{option.summary}</p>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <p className="mt-2 max-w-2xl text-sm leading-[1.55] text-muted">{option.summary}</p>
+                    <div className="mt-5 grid gap-5 border-t border-line pt-4 sm:grid-cols-2">
                       <div>
-                        <p className="text-[11px] font-semibold tracking-[0.08em] text-free uppercase">Good</p>
-                        <ul className="mt-1 grid gap-1">
+                        <p className="label-caps text-free">Good</p>
+                        <ul className="mt-2 grid gap-1.5">
                           {option.pros.map((pro, i) => (
-                            <li key={i} className="flex gap-1.5 text-xs leading-5 text-body">
+                            <li key={i} className="flex gap-2 text-sm leading-[1.45] text-body">
                               <Check aria-hidden className="mt-0.5 size-3.5 shrink-0 text-free" />
                               {pro}
                             </li>
@@ -488,10 +485,10 @@ export function CaseView({ id }: { id: string }) {
                         </ul>
                       </div>
                       <div>
-                        <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">Watch out</p>
-                        <ul className="mt-1 grid gap-1">
+                        <p className="label-caps text-muted">Watch out</p>
+                        <ul className="mt-2 grid gap-1.5">
                           {option.cons.map((con, i) => (
-                            <li key={i} className="flex gap-1.5 text-xs leading-5 text-body">
+                            <li key={i} className="flex gap-2 text-sm leading-[1.45] text-body">
                               <X aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted" />
                               {con}
                             </li>
@@ -500,7 +497,7 @@ export function CaseView({ id }: { id: string }) {
                       </div>
                     </div>
                     {option.timeline && (
-                      <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-muted">
+                      <p className="mt-4 flex items-center gap-1.5 text-xs text-muted">
                         <Clock aria-hidden className="size-3.5" />
                         {option.timeline}
                       </p>
@@ -510,15 +507,15 @@ export function CaseView({ id }: { id: string }) {
               </div>
             </Panel>
 
-            <Panel id="plan" kicker="Your move" title="Action plan" action={<span className="text-sm font-medium tabular-nums text-muted">{doneTasks} of {totalTasks} done</span>}>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-subtle" role="presentation">
-                <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${totalTasks ? (doneTasks / totalTasks) * 100 : 0}%` }} />
+            <Panel id="plan" kicker="Your move" title="Action plan" action={<span className="text-sm text-muted tabular-nums">{doneTasks} of {totalTasks} done</span>}>
+              <div className="h-[3px] w-full overflow-hidden bg-subtle" role="presentation">
+                <div className="h-full bg-ink transition-[width] duration-500" style={{ width: `${totalTasks ? (doneTasks / totalTasks) * 100 : 0}%` }} />
               </div>
-              <ol className="mt-4 grid gap-2.5">
+              <ol className="mt-5 border-t border-line">
                 {result.plan.map((task) => {
                   const checked = Boolean(c.tasks[task.id])
                   return (
-                    <li key={task.id} className={cn('flex gap-3 rounded-sm border p-3.5 transition-colors', checked ? 'border-line-soft bg-canvas' : 'border-line bg-surface')}>
+                    <li key={task.id} className="flex gap-4 border-b border-line py-4">
                       <button
                         type="button"
                         role="checkbox"
@@ -526,34 +523,29 @@ export function CaseView({ id }: { id: string }) {
                         aria-label={`Mark step done: ${task.title}`}
                         onClick={() => toggleTask(task.id)}
                         className={cn(
-                          'mt-0.5 grid size-5 shrink-0 place-items-center rounded-[4px] border transition-colors',
-                          checked ? 'border-brand bg-brand text-surface' : 'border-line bg-surface text-transparent hover:border-brand/60',
+                          'mt-0.5 grid size-5 shrink-0 place-items-center rounded-xs border transition-colors',
+                          checked ? 'border-ink bg-ink text-surface' : 'border-ink/35 bg-surface text-transparent hover:border-ink',
                         )}
                       >
                         <Check aria-hidden className="size-3.5" />
                       </button>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                          <p className={cn('text-sm font-semibold', checked ? 'text-muted line-through' : 'text-ink')}>{task.title}</p>
-                          {task.due && (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-xs bg-subtle px-1.5 py-0.5 text-[11px] font-medium text-muted">
-                              <Calendar aria-hidden className="size-3" />
-                              {formatShort(task.due)}
-                            </span>
-                          )}
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                          <p className={cn('text-[17px] leading-[1.3] tracking-[-0.01em]', checked ? 'text-muted line-through decoration-line' : 'text-ink')}>{task.title}</p>
+                          {task.due && <span className="label-caps shrink-0 whitespace-nowrap text-muted tabular-nums">{formatShort(task.due)}</span>}
                         </div>
-                        <p className={cn('mt-0.5 text-xs leading-5', checked ? 'text-faint' : 'text-muted')}>{task.detail}</p>
+                        <p className={cn('mt-1 text-sm leading-[1.5]', checked ? 'text-faint' : 'text-muted')}>{task.detail}</p>
                       </div>
                     </li>
                   )
                 })}
               </ol>
-              <div className="mt-5 rounded-sm bg-canvas p-4">
-                <h3 className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Keep these ready</h3>
-                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+              <div className="mt-6">
+                <h3 className="label-caps text-muted">Keep these ready</h3>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {result.documents.map((doc, i) => (
-                    <li key={i} className="flex gap-2 text-xs leading-5 text-body">
-                      <FileText aria-hidden className="mt-0.5 size-3.5 shrink-0 text-muted" />
+                    <li key={i} className="flex gap-2.5 text-sm leading-[1.5] text-body">
+                      <FileText aria-hidden className="mt-1 size-3.5 shrink-0 text-muted" />
                       {doc}
                     </li>
                   ))}
@@ -567,11 +559,11 @@ export function CaseView({ id }: { id: string }) {
               action={<Badge tone={result.draft.source === 'ai' ? 'teal' : 'slate'}>{result.draft.source === 'ai' ? 'AI draft' : 'Template draft'}</Badge>}
             >
               {placeholders.length > 0 && (
-                <div className="mb-3 rounded-sm border border-amber/25 bg-amber-soft px-3.5 py-2.5 text-xs leading-5 text-amber">
-                  <p className="font-semibold">Fill {placeholders.length === 1 ? 'this detail' : `these ${placeholders.length} details`} before you send</p>
-                  <p className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mb-4 border-l-2 border-accent bg-brand-tint px-4 py-3">
+                  <p className="label-caps text-muted">Fill {placeholders.length === 1 ? 'this detail' : `these ${placeholders.length} details`} before you send</p>
+                  <p className="mt-2 flex flex-wrap gap-1.5">
                     {placeholders.map((p) => (
-                      <code key={p} className="rounded-xs bg-surface px-1.5 py-0.5 font-medium text-amber">
+                      <code key={p} className="rounded-xs border border-line bg-surface px-1.5 py-0.5 text-xs text-ink">
                         {p}
                       </code>
                     ))}
@@ -588,9 +580,9 @@ export function CaseView({ id }: { id: string }) {
                 onBlur={persistDraft}
                 rows={18}
                 spellCheck={false}
-                className="ruled block max-h-[560px] min-h-[320px] w-full resize-y rounded-sm border border-line bg-surface p-4 text-sm leading-8 text-fg focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
+                className="ruled block max-h-[560px] min-h-[320px] w-full resize-y rounded-sm border border-line bg-surface p-5 text-sm leading-8 text-fg focus:border-ink focus:outline-none"
               />
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Button size="sm" onClick={() => void copyDraft()} icon={copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}>
                   {copied ? 'Copied' : 'Copy draft'}
                 </Button>
@@ -603,30 +595,30 @@ export function CaseView({ id }: { id: string }) {
                   </Button>
                 )}
               </div>
-              <p className="mt-3 text-xs leading-5 text-muted">Kaghaz does not file the reply for you. Submit it on the official portal linked below and keep the acknowledgement.</p>
+              <p className="mt-4 text-xs leading-[1.55] text-muted">Kaghaz does not file the reply for you. Submit it on the official portal linked below and keep the acknowledgement.</p>
             </Panel>
 
             <Panel kicker="Receipts" title="Where this comes from">
-              <ul className="grid grid-cols-1 gap-2">
+              <ul className="grid grid-cols-1 border-t border-line">
                 {result.sources.map((source) => (
-                  <li key={source.url} className="min-w-0">
+                  <li key={source.url} className="min-w-0 border-b border-line">
                     <a
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-start justify-between gap-3 rounded-sm border border-line bg-surface px-3.5 py-3 transition-colors hover:border-brand/40 hover:bg-brand-tint"
+                      className="group flex items-start justify-between gap-4 py-4 transition-colors hover:bg-canvas"
                     >
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium text-ink group-hover:text-brand">{source.label}</span>
-                        <span className="mt-0.5 block truncate text-xs text-muted">{source.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+                        <span className="block text-[17px] leading-[1.3] tracking-[-0.01em] text-ink group-hover:underline group-hover:decoration-line group-hover:underline-offset-4">{source.label}</span>
+                        <span className="mt-1 block truncate text-xs text-muted">{source.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
                       </span>
-                      <ExternalLink aria-hidden className="mt-0.5 size-4 shrink-0 text-muted" />
+                      <ExternalLink aria-hidden className="mt-1 size-4 shrink-0 text-muted" />
                     </a>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm leading-6 text-body">{result.verifyNote}</p>
-              <p className="mt-3 rounded-sm bg-canvas p-3.5 text-xs leading-5 text-muted">{result.disclaimer}</p>
+              <p className="mt-5 max-w-2xl text-sm leading-[1.55] text-body">{result.verifyNote}</p>
+              <p className="mt-4 max-w-2xl border-l-2 border-line pl-4 text-xs leading-[1.55] text-muted">{result.disclaimer}</p>
             </Panel>
 
             <Panel kicker="Ask Kaghaz" title="Questions about this notice">
@@ -637,7 +629,7 @@ export function CaseView({ id }: { id: string }) {
                     type="button"
                     disabled={asking}
                     onClick={() => void ask(q)}
-                    className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-body transition-colors hover:border-brand/40 hover:bg-brand-tint hover:text-ink disabled:opacity-50"
+                    className="rounded-sm border border-line bg-surface px-3 py-2 text-xs leading-[1.3] text-body transition-colors hover:border-ink hover:text-ink disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -648,7 +640,7 @@ export function CaseView({ id }: { id: string }) {
                   e.preventDefault()
                   void ask(question)
                 }}
-                className="mt-3 flex flex-col gap-2 sm:flex-row"
+                className="mt-4 flex flex-col gap-2 sm:flex-row"
               >
                 <label htmlFor="case-question" className="sr-only">
                   Ask about this notice
@@ -661,62 +653,61 @@ export function CaseView({ id }: { id: string }) {
                   maxLength={500}
                   disabled={asking}
                   placeholder="Ask about this notice…"
-                  className="h-10 min-w-0 flex-1 rounded-sm bg-surface px-3 text-sm text-fg ring-1 ring-inset ring-line placeholder:text-faint focus:ring-2 focus:ring-brand focus:outline-none disabled:bg-canvas"
+                  className="h-10 min-w-0 flex-1 rounded-sm border border-line bg-subtle px-3 text-sm text-ink placeholder:text-faint hover:border-ink/30 focus:border-ink focus:bg-surface focus:outline-none disabled:bg-paper-deep"
                 />
                 <Button type="submit" loading={asking} disabled={asking || question.trim().length < 3} icon={<Send className="size-3.5" />}>
                   Ask
                 </Button>
               </form>
               {answers.length > 0 && (
-                <ul className="mt-4 grid gap-3">
+                <ul className="mt-6 border-t border-line">
                   {answers.map((a) => (
-                    <li key={a.id} className="rounded-sm border border-line bg-surface p-3.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-semibold text-ink">{a.q}</p>
+                    <li key={a.id} className="border-b border-line py-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="text-[17px] leading-[1.3] tracking-[-0.01em] text-ink">{a.q}</p>
                         <Badge tone={a.source === 'ai' ? 'teal' : 'slate'}>{a.source === 'ai' ? 'AI answer' : 'Rules answer'}</Badge>
                       </div>
-                      <p className="mt-1.5 text-sm leading-6 whitespace-pre-line text-body">{a.a}</p>
+                      <p className="mt-2 max-w-2xl text-sm leading-[1.6] whitespace-pre-line text-body">{a.a}</p>
                     </li>
                   ))}
                 </ul>
               )}
               {answers.length === 0 && !asking && (
-                <p className="mt-3 text-xs leading-5 text-muted">Answers use only this notice and its playbook. They are general information, not legal advice.</p>
+                <p className="mt-4 text-xs leading-[1.5] text-muted">Answers use only this notice and its playbook. They are general information, not legal advice.</p>
               )}
             </Panel>
 
             <Panel kicker="Source document" title="Notice text">
               {c.rawText ? (
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-body hover:border-brand/40">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 border-y border-line py-4 text-[17px] leading-[1.3] tracking-[-0.01em] text-ink">
                     <span>Show the text Kaghaz read</span>
-                    <ChevronDown aria-hidden className="size-4 transition-transform group-open:rotate-180" />
+                    <ChevronDown aria-hidden className="size-4 shrink-0 text-muted transition-transform group-open:rotate-180" />
                   </summary>
-                  <pre className="mt-2 max-h-96 overflow-auto rounded-sm border border-line bg-canvas p-3 font-sans text-xs leading-5 break-words whitespace-pre-wrap text-body">{c.rawText}</pre>
+                  <pre className="mt-4 max-h-96 overflow-auto rounded-sm border border-line bg-canvas p-4 font-sans text-xs leading-[1.7] break-words whitespace-pre-wrap text-body">{c.rawText}</pre>
                 </details>
               ) : (
-                <p className="text-xs leading-5 text-muted">This case was read from a photo. Kaghaz does not keep the image; only the extracted facts are saved.</p>
+                <p className="text-sm leading-[1.5] text-muted">This case was read from a photo. Kaghaz does not keep the image; only the extracted facts are saved.</p>
               )}
             </Panel>
           </div>
 
-          <aside className="grid min-w-0 gap-5 lg:sticky lg:top-20 lg:self-start">
-            <Card className="min-w-0 p-5 sm:p-6">
-              <p className="text-2xs font-semibold tracking-[0.16em] text-brand uppercase">Agent run</p>
-              <h2 className="mt-1 font-display text-[22px] leading-7 font-semibold tracking-[-0.01em] text-ink">How Kaghaz got here</h2>
-              <p className="mt-1 text-xs leading-5 text-muted">
+          <aside className="grid min-w-0 gap-6 lg:sticky lg:top-24 lg:self-start">
+            <div className="min-w-0 rounded-lg bg-navy p-5 text-surface sm:p-6">
+              <p className="label-caps text-surface/50">Agent run</p>
+              <h2 className="mt-2 text-[24px] leading-[1.15] tracking-[-0.02em] text-surface">How Kaghaz got here</h2>
+              <p className="mt-2 text-xs leading-[1.55] text-surface/60">
                 {result.steps.length} tools ran in order. The model read and drafted; code matched the playbook, calculated the dates and checked the output.
               </p>
-              <div className="mt-4">
-                <Trace steps={result.steps} />
+              <div className="mt-5">
+                <Trace steps={result.steps} tone="dark" />
               </div>
-              <p className="mt-1 border-t border-line-soft pt-3 text-[11px] leading-4 text-muted">
+              <p className="mt-2 border-t border-surface/15 pt-3 text-[11px] leading-[1.5] text-surface/50">
                 Run {result.mode === 'ai' ? 'with the AI reader' : 'with built-in rules'}
                 {result.aiError && result.mode === 'rules' ? ` · ${result.aiError}` : ''} ·{' '}
                 {new Date(result.analyzedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </p>
-            </Card>
-
+            </div>
           </aside>
         </div>
       </main>
