@@ -101,7 +101,11 @@ export function Landing() {
           </p>
           <div className="mx-auto max-w-5xl px-4 pt-10 text-center sm:pt-14">
             <h1 className="sr-only">Open the letter. We’ll handle the rest.</h1>
-            <AsciiHeadline lines={['OPEN THE LETTER.', 'WE’LL HANDLE THE REST.']} className="rounded-[10px]" />
+            <AsciiHeadline
+              lines={['OPEN THE LETTER.', 'WE’LL HANDLE THE REST.']}
+              narrowLines={['OPEN THE LETTER.', 'WE’LL HANDLE', 'THE REST.']}
+              className="rounded-[10px]"
+            />
             <p className="mx-auto mt-6 max-w-[560px] text-base leading-[1.5] text-muted text-pretty sm:mt-7">
               Kaghaz reads your income tax, GST, traffic, bank or RTI notice, checks the rules, calculates every deadline, and hands you a plan and a ready reply — before the window closes.
             </p>

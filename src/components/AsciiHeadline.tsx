@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
   Terminal type-on headline, traced from the reference clip:
@@ -97,14 +97,40 @@ function cursorPos(flat: number, lines: string[]): { line: number; col: number }
   return { line: li, col: Math.min(rest, lines[li].length) }
 }
 
-export function AsciiHeadline({ lines, className }: { lines: string[]; className?: string }) {
+/** Below the `sm` breakpoint (640 px) the short line set keeps the glyphs large on a phone. */
+const NARROW = '(max-width: 639px)'
+
+function useNarrow() {
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(NARROW).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW)
+    const onChange = () => setNarrow(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return narrow
+}
+
+export function AsciiHeadline({
+  lines,
+  narrowLines,
+  className,
+}: {
+  lines: string[]
+  narrowLines?: string[]
+  className?: string
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const narrow = useNarrow()
+  const active = narrow && narrowLines?.length ? narrowLines : lines
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    const lines = active
 
     const glyphs: Glyph[] = []
     lines.forEach((line, li) => {
@@ -361,7 +387,7 @@ export function AsciiHeadline({ lines, className }: { lines: string[]; className
       io.disconnect()
       reduce.removeEventListener('change', start)
     }
-  }, [lines])
+  }, [active, narrow])
 
   return (
     <canvas
