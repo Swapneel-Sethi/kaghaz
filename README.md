@@ -193,5 +193,5 @@ The browser flow was also checked manually against the local dev server: sample 
 - [x] Working deployment link (Freebuff Sites, Cloudflare Worker)
 - [x] Real AI-agent behaviour: 7 tools, streamed trace, grounded Q&A, guarded drafts
 - [x] 24 automated tests, typecheck and production build passing
-- [x] Demo video (≤ 3 minutes) — `demo/kaghaz-demo.mp4` (196 s, 1440×900, H.264 + AAC), storyboard in `docs/DEMO_SCRIPT.md`
+- [x] Demo video (≤ 3 minutes) — `demo/kaghaz-demo.mp4` (179 s, 1440×900, H.264 + AAC), storyboard in `docs/DEMO_SCRIPT.md`
 - [ ] Unstop submission before 27 Dec 2026, 20:00 IST
