@@ -1,5 +1,6 @@
 import { ArrowRight, ChevronDown } from 'lucide-react'
 
+import { AsciiHeadline } from '../components/AsciiHeadline'
 import { ButtonLink } from '../components/Button'
 import { Logo } from '../components/Logo'
 import { NavPill } from '../components/NavPill'
@@ -99,10 +100,8 @@ export function Landing() {
             <span className="mx-1.5 text-line">·</span> Not legal advice
           </p>
           <div className="mx-auto max-w-5xl px-4 pt-10 text-center sm:pt-14">
-            <h1 className="text-[40px] leading-[0.95] font-normal tracking-[-0.04em] text-ink text-balance sm:text-[76px] lg:text-[92px]">
-              Open the letter.
-              <span className="block">We’ll handle the rest.</span>
-            </h1>
+            <h1 className="sr-only">Open the letter. We’ll handle the rest.</h1>
+            <AsciiHeadline lines={['OPEN THE LETTER.', 'WE’LL HANDLE THE REST.']} className="rounded-[10px]" />
             <p className="mx-auto mt-6 max-w-[560px] text-base leading-[1.5] text-muted text-pretty sm:mt-7">
               Kaghaz reads your income tax, GST, traffic, bank or RTI notice, checks the rules, calculates every deadline, and hands you a plan and a ready reply — before the window closes.
             </p>
