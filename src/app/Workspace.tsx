@@ -9,7 +9,7 @@ import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
 import { Segmented } from '../components/Segmented'
 import { useToast } from '../components/Toast'
-import { analyzeStream, fileToImage } from '../lib/analyzeClient'
+import { analyzeStream, extractPdfText, fileToImage, pdfFirstPageToImage } from '../lib/analyzeClient'
 import { diffDays } from '../lib/agent/deadlines'
 import { SAMPLES, sampleById, type Sample } from '../lib/agent/samples'
 import type { Step } from '../lib/agent/types'
@@ -18,9 +18,11 @@ import { cn } from '../lib/cn'
 import { formatShort, todayKey } from '../lib/dates'
 import { Link, navigate, useSearch } from '../lib/router'
 
-type Mode = 'paste' | 'photo' | 'sample'
+type Mode = 'paste' | 'photo' | 'document' | 'sample'
 
 type PickedImage = { data: string; mimeType: string; previewUrl: string; name: string }
+
+type PickedDocument = { name: string; text: string; image: { data: string; mimeType: string } | null; previewUrl: string | null }
 
 type RunPayload = {
   text?: string
@@ -63,6 +65,8 @@ export function Workspace() {
   const [mode, setMode] = useState<Mode>('paste')
   const [text, setText] = useState('')
   const [image, setImage] = useState<PickedImage | null>(null)
+  const [document, setDocument] = useState<PickedDocument | null>(null)
+  const [documentBusy, setDocumentBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [steps, setSteps] = useState<Step[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -114,6 +118,41 @@ export function Workspace() {
     }
   }
 
+  async function pickDocument(file: File | null) {
+    if (!file) return
+    setError(null)
+    setDocumentBusy(true)
+    try {
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
+      const isImage = /^image\/(png|jpeg|webp)$/.test(file.type)
+      if (isImage) {
+        const picked = await fileToImage(file)
+        setDocument({ name: file.name, text: '', image: { data: picked.data, mimeType: picked.mimeType }, previewUrl: picked.previewUrl })
+        return
+      }
+      if (isPdf) {
+        const text = await extractPdfText(file)
+        if (text.length >= 40) {
+          setDocument({ name: file.name, text, image: null, previewUrl: null })
+          return
+        }
+        // Scanned PDF: render the first page as an image for the AI reader.
+        const picked = await pdfFirstPageToImage(file)
+        setDocument({ name: file.name, text: '', image: { data: picked.data, mimeType: picked.mimeType }, previewUrl: picked.previewUrl })
+        return
+      }
+      // Plain text / other readable files.
+      const text = await file.text()
+      if (text.trim().length < 40) throw new Error('That file has too little readable text. Try a PDF or a photo instead.')
+      setDocument({ name: file.name, text: text.trim(), image: null, previewUrl: null })
+    } catch (err) {
+      setDocument(null)
+      setError(err instanceof Error ? err.message : 'Could not read that document. Paste the text instead.')
+    } finally {
+      setDocumentBusy(false)
+    }
+  }
+
   function submit() {
     if (busy) return
     if (mode === 'paste') {
@@ -129,6 +168,18 @@ export function Workspace() {
         return
       }
       void run({ image: { data: image.data, mimeType: image.mimeType }, rawText: '', source: 'image' })
+    } else if (mode === 'document') {
+      if (!document) {
+        setError('Choose a document first.')
+        return
+      }
+      if (document.text) {
+        void run({ text: document.text, rawText: document.text, source: 'document' })
+      } else if (document.image) {
+        void run({ image: document.image, rawText: document.name, source: 'document' })
+      } else {
+        setError('That document has no readable content.')
+      }
     }
   }
 
@@ -149,7 +200,7 @@ export function Workspace() {
           <p className="label-caps text-muted">New notice</p>
           <h1 className="mt-4 text-[42px] leading-[0.95] font-normal tracking-[-0.035em] text-ink text-balance sm:text-[60px]">Start with the letter.</h1>
           <p className="mt-5 max-w-xl text-base leading-[1.5] text-muted">
-            Paste the text, upload a photo, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
+            Paste the text, upload a photo or document, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
           </p>
         </div>
 
@@ -167,6 +218,7 @@ export function Workspace() {
                 options={[
                   { value: 'paste', label: 'Paste text', icon: <FileText /> },
                   { value: 'photo', label: 'Photo', icon: <Upload /> },
+                  { value: 'document', label: 'Document', icon: <FileText /> },
                   { value: 'sample', label: 'Sample', icon: <Sparkles /> },
                 ]}
               />
@@ -230,6 +282,56 @@ export function Workspace() {
                     </label>
                   )}
                   <p className="mt-3 text-xs leading-[1.5] text-muted">Photo reading uses the AI reader. If the reader is not available, paste the text of the notice instead.</p>
+                </div>
+              )}
+
+              {mode === 'document' && (
+                <div className="mt-6">
+                  {documentBusy && (
+                    <p className="mb-3 text-xs text-muted">Reading the document…</p>
+                  )}
+                  {document ? (
+                    <div className="grid gap-3">
+                      {document.previewUrl ? (
+                        <img src={document.previewUrl} alt="Preview of the document you chose" className="max-h-80 w-full rounded-sm border border-line bg-subtle object-contain" />
+                      ) : (
+                        <div className="rounded-sm border border-line bg-subtle p-4">
+                          <p className="label-caps text-muted">{document.name}</p>
+                          <p className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs leading-[1.6] text-ink">{document.text.slice(0, 1200)}{document.text.length > 1200 ? '…' : ''}</p>
+                        </div>
+                      )}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="min-w-0 truncate text-xs text-muted">{document.name}</p>
+                        <Button variant="ghost" size="sm" icon={<X className="size-3.5" />} onClick={() => setDocument(null)} disabled={busy}>
+                          Remove document
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label
+                      htmlFor="notice-document"
+                      className="grid cursor-pointer justify-items-center gap-2 rounded-md border border-dashed border-line bg-canvas px-6 py-12 text-center transition-colors hover:border-ink/40 focus-within:border-ink"
+                    >
+                      <span aria-hidden className="grid size-10 place-items-center rounded-sm bg-subtle text-ink">
+                        <Upload className="size-4" />
+                      </span>
+                      <span className="mt-1 text-base text-ink">Choose a notice file</span>
+                      <span className="max-w-xs text-xs leading-[1.5] text-muted">PDF or text file (TXT, MD, CSV). Kaghaz reads the text, or the first page if it is a scan.</span>
+                      <input
+                        id="notice-document"
+                        type="file"
+                        accept="application/pdf,text/plain,text/markdown,text/csv,.pdf,.txt,.md,.csv"
+                        className="sr-only"
+                        disabled={busy || documentBusy}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] ?? null
+                          e.target.value = ''
+                          void pickDocument(file)
+                        }}
+                      />
+                    </label>
+                  )}
+                  <p className="mt-3 text-xs leading-[1.5] text-muted">Document reading uses the AI reader when the file is a scan. If reading fails, paste the text instead.</p>
                 </div>
               )}
 

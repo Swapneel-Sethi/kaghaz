@@ -108,7 +108,7 @@ export type AnalyzeInput = {
   text?: string
   receivedDate?: string | null
   image?: { data: string; mimeType: string } | null
-  source?: 'sample' | 'paste' | 'image'
+  source?: 'sample' | 'paste' | 'image' | 'document'
   sampleId?: string
 }
 

@@ -23,10 +23,10 @@ Use the deployed URL (with `XKIRO_API_KEY` set) so the trace shows the real AI r
 
 ### 0:35–0:55 — Reveal
 **Screen:** Scroll back to the hero, then click **Analyze a notice** to reach `/app`. Show the workspace.
-**Voice:** “Kaghaz is an agent that opens the letter for you. Paste it, upload a photo, or pick a sample. It reads the notice, checks the rules, calculates the deadline, builds a plan and drafts your reply. Not a chat window — a case file.”
+**Voice:** “Kaghaz is an agent that opens the letter for you. Paste it, upload a photo or a PDF, or pick a sample. It reads the notice, checks the rules, calculates the deadline, builds a plan and drafts your reply. Not a chat window — a case file.”
 
 ### 0:55–1:40 — Live run, part 1 (use the ITR sample)
-**Screen:** Click **Sample** → **Income tax intimation** (or open `/app?sample=itr`). While the live trace runs, point at the tools appearing. On the case page, show the verdict card and key facts, then the **Your deadline** card with “22 days left” and 17 Jan 2027, then **Ways forward** and the **Action plan**. Tick one task.
+**Screen:** Click **Document** → choose a notice PDF (or open `/app?sample=itr` as a fallback). While the live trace runs, point at the tools appearing. On the case page, show the verdict card and key facts, then the **Your deadline** card with “22 days left” and 17 Jan 2027, then **Ways forward** and the **Action plan**. Tick one task.
 **Voice:** “Watch the seven tools run. It reads the notice — authority, reference, date, eighteen thousand four hundred fifty rupees of demand. Matches the 143(1) playbook. Pulls the 30-day rule. Then the date engine computes 17 January 2027. The model never does that math. Here are the choices with pros and cons, and a dated plan. I can tick steps off as I go.”
 
 ### 1:40–2:10 — Live run, part 2 (timeline + draft + dates)

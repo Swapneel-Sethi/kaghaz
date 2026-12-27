@@ -10,7 +10,7 @@ import type { AnalyzeResult } from './agent/types'
 
 export const STORAGE_KEY = 'kaghaz:v1'
 
-export type CaseSource = 'sample' | 'paste' | 'image'
+export type CaseSource = 'sample' | 'paste' | 'image' | 'document'
 
 export type CaseAnswer = {
   id: string

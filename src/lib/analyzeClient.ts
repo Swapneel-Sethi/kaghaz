@@ -1,5 +1,14 @@
 import type { AnalyzeEvent, AnalyzeInput, AnalyzeResult, Step } from './agent/types'
 
+async function loadPdfJs() {
+  const [pdfjsLib, workerModule] = await Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ])
+  pdfjsLib.GlobalWorkerOptions.workerSrc = (workerModule as { default: string }).default
+  return pdfjsLib
+}
+
 /** Streams the agent run from /api/analyze and calls `onStep` as each tool finishes. */
 export async function analyzeStream(input: AnalyzeInput, onStep: (step: Step) => void): Promise<AnalyzeResult> {
   let res: Response
@@ -96,6 +105,41 @@ export async function fileToImage(file: File): Promise<{ data: string; mimeType:
   ctx.fillRect(0, 0, width, height)
   ctx.drawImage(bitmap, 0, 0, width, height)
   bitmap.close()
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.86)
+  const data = dataUrl.slice(dataUrl.indexOf(',') + 1)
+  return { data, mimeType: 'image/jpeg', previewUrl: dataUrl }
+}
+
+/** Extract plain text from a PDF in the browser. Returns '' if nothing readable. */
+export async function extractPdfText(file: File): Promise<string> {
+  const pdfjsLib = await loadPdfJs()
+  const buf = await file.arrayBuffer()
+  const loadingTask = pdfjsLib.getDocument({ data: buf })
+  const pdf = await loadingTask.promise
+  const parts: string[] = []
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p)
+    const content = await page.getTextContent()
+    const text = content.items
+      .map((it) => ('str' in it ? (it as { str: string }).str : ''))
+    parts.push(text.join(' '))
+  }
+  return parts.join('\n\n').replace(/\s+\n/g, '\n').trim()
+}
+
+/** Render the first page of a PDF to a JPEG image (for scanned PDFs). */
+export async function pdfFirstPageToImage(file: File): Promise<{ data: string; mimeType: string; previewUrl: string }> {
+  const pdfjsLib = await loadPdfJs()
+  const buf = await file.arrayBuffer()
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise
+  const page = await pdf.getPage(1)
+  const viewport = page.getViewport({ scale: 2 })
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(viewport.width)
+  canvas.height = Math.round(viewport.height)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Could not render that PDF in this browser.')
+  await page.render({ canvas, canvasContext: ctx, viewport }).promise
   const dataUrl = canvas.toDataURL('image/jpeg', 0.86)
   const data = dataUrl.slice(dataUrl.indexOf(',') + 1)
   return { data, mimeType: 'image/jpeg', previewUrl: dataUrl }

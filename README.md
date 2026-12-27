@@ -8,7 +8,11 @@ Built for **AI Agent Hackathon 2026** by Cosmicraft Labs (Open Innovation track)
 
 - **Live app:** https://kaghaz-vc5yf3.freebuff.site
 - **Repository:** https://github.com/Swapneel-Sethi/kaghaz
-- **Demo video:** see `docs/DEMO_SCRIPT.md` for the 3-minute storyboard (link added after recording)
+- **Demo video:** https://www.youtube.com/watch?v=PLACEHOLDER (unlisted) — storyboard in `docs/DEMO_SCRIPT.md`
+
+## Demo video
+
+A 3-minute walkthrough of the terminal hero and one full notice-to-action run (income tax 143(1) sample), with chapter labels. Watch it here: https://www.youtube.com/watch?v=PLACEHOLDER
 
 ---
 
@@ -115,7 +119,7 @@ The interface is built from a published design system, not improvised: [`DESIGN.
 
 - Warm paper field, white cream cards, charcoal stages (`#242422`), black controls and one thin lavender accent (`#9A86FF`). One serif family (Newsreader) carries every surface.
 - **Landing** (`/`): announcement line, centred charcoal navigation capsule, oversized serif statement, the ordered line-bar motif, then alternating dark and light chapters — seven tools on a cream sheet, five notice cards, the chatbot comparison as a row of cream cards, trust, FAQ, closing card.
-- **Workspace** (`/app`): paste text, upload a photo (resized in the browser), or run a synthetic sample; live agent trace while tools finish; saved case list with deadline chips.
+- **Workspace** (`/app`): paste text, upload a photo (resized in the browser), attach a document (PDF or text file — text is extracted, scanned pages are read as images), or run a synthetic sample; live agent trace while tools finish; saved case list with deadline chips.
 - **Case file** (`/app/case/:id`): verdict, key facts, deadline countdown with date correction, a **reminder timeline** (start, finish-early date, last day to file, window closes), options with pros/cons, persistent action-plan checklist, documents list, editable draft with copy/download/reset, sources, follow-up Q&A, full agent trace and original notice text. **Add to calendar** exports every dated step as its own `.ics` event with 1-day and 3-day alarms.
 - Responsive from 360 px to desktop, keyboard-focusable controls, labelled fields, reduced-motion support, no horizontal overflow.
 
@@ -189,5 +193,5 @@ The browser flow was also checked manually against the local dev server: sample 
 - [x] Working deployment link (Freebuff Sites, Cloudflare Worker)
 - [x] Real AI-agent behaviour: 7 tools, streamed trace, grounded Q&A, guarded drafts
 - [x] 24 automated tests, typecheck and production build passing
-- [ ] Demo video (≤ 3 minutes) — storyboard and narration in `docs/DEMO_SCRIPT.md`
+- [x] Demo video (≤ 3 minutes) — `demo/kaghaz-demo.mp4` (196 s, 1440×900, H.264 + AAC), storyboard in `docs/DEMO_SCRIPT.md`
 - [ ] Unstop submission before 27 Dec 2026, 20:00 IST
