@@ -54,30 +54,33 @@ const FAQ: Array<{ q: string; a: string }> = [
   { q: 'Is it free?', a: 'Yes. No signup and no payment. Paste a notice, upload a photo of one, or try the synthetic samples.' },
 ]
 
+const BAR_WIDTHS = [1.2, 1.2, 2.8, 1.1, 1.3, 1.1, 3.4, 1.2, 1.1, 1.8, 1.1, 2.4, 1.2]
+
 function barColor(i: number): string {
-  if (i % 17 === 5) return '#9A86FF'
+  if (i % 13 === 6) return '#9A86FF'
   return '#1A1A1A'
 }
 
-/** The filing-system motif: ordered vertical rules in two bands. */
+/** The filing-system motif: a calm band of barcode rules, contained to the page measure. */
 function LineField() {
-  const barWidth = (i: number) => ((i * 7 + 3) % 11 === 0 ? 2.6 : 1.1)
-  const skip = (i: number) => (i * 13 + 5) % 7 === 0
-  const cols = Array.from({ length: 120 }, (_, i) => i)
+  const cols = Array.from({ length: 76 }, (_, i) => i)
+  const xAt = (i: number) => i * 16 + ((i * 5) % 3)
+  const wAt = (i: number) => BAR_WIDTHS[(i * 5 + 1) % BAR_WIDTHS.length]
+  const topH = (i: number) => 84 + ((i * 7 + 2) % 21)
+  const botH = (i: number) => 24 + ((i * 5 + 1) % 11)
   return (
-    <div aria-hidden className="w-full overflow-hidden">
-      <svg viewBox="0 0 1200 340" preserveAspectRatio="none" className="block h-[110px] w-full sm:h-[210px] lg:h-[260px]">
-        <rect x="0" y="246" width="1200" height="1" fill="#D8D0C5" />
+    <div aria-hidden className="mx-auto w-full max-w-[1328px] overflow-hidden px-4 sm:px-6">
+      <svg viewBox="0 0 1200 152" preserveAspectRatio="none" className="block h-[84px] w-full sm:h-[124px] lg:h-[150px]">
+        <rect x="0" y="110" width="1200" height="1" fill="#D8D0C5" />
         {cols.map((i) => {
-          if (skip(i)) return null
-          return <rect key={i} className={i % 2 ? 'hidden sm:block' : undefined} x={i * 10 + 3} y={4} width={barWidth(i)} height={238} fill={barColor(i)} />
+          const x = xAt(i)
+          return (
+            <g key={i} className={i % 2 ? 'hidden sm:block' : undefined}>
+              <rect x={x} y={108 - topH(i)} width={wAt(i)} height={topH(i)} fill={barColor(i)} />
+              <rect x={x + 1.5} y={116} width={wAt(i)} height={botH(i)} fill={barColor(i + 3)} />
+            </g>
+          )
         })}
-        {cols.map((i) => {
-          if (skip(i + 4)) return null
-          return <rect key={`b-${i}`} className={i % 2 ? 'hidden sm:block' : undefined} x={i * 10 + 3} y={264} width={barWidth(i)} height={70} fill={barColor(i)} />
-        })}
-        <path d="M96 6 L48 240" stroke="#1A1A1A" strokeWidth="1.4" fill="none" />
-        <path d="M1108 264 L1152 334" stroke="#1A1A1A" strokeWidth="1.4" fill="none" />
       </svg>
     </div>
   )
