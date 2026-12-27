@@ -692,7 +692,7 @@ export function CaseView({ id }: { id: string }) {
             </Panel>
           </div>
 
-          <aside className="grid min-w-0 gap-6 lg:sticky lg:top-24 lg:self-start">
+          <aside className="grid min-w-0 gap-6 lg:self-start lg:[@media(min-height:960px)]:sticky lg:[@media(min-height:960px)]:top-24">
             <div className="min-w-0 rounded-lg bg-navy p-5 text-surface sm:p-6">
               <p className="label-caps text-surface/50">Agent run</p>
               <h2 className="mt-2 text-[24px] leading-[1.15] tracking-[-0.02em] text-surface">How Kaghaz got here</h2>

@@ -260,7 +260,7 @@ export function Landing() {
 
             <div className="mt-12 grid border-t border-line sm:grid-cols-2 lg:grid-cols-4">
               {TRUST.map((item, i) => (
-                <Reveal key={item.title} delay={i * 0.05} className="border-b border-line py-6 sm:border-b-0 sm:pr-8 lg:border-r lg:border-line lg:pr-8 lg:pl-8 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0">
+                <Reveal key={item.title} delay={i * 0.05} className="border-b border-line py-6 sm:max-lg:pr-8 sm:max-lg:odd:border-r sm:max-lg:even:pl-8 sm:max-lg:even:pr-0 sm:max-lg:[&:nth-last-child(-n+2)]:border-b-0 lg:border-r lg:border-b-0 lg:border-line lg:pr-8 lg:pl-8 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0">
                   <article className="h-full">
                     <span className="label-caps text-faint">{String(i + 1).padStart(2, '0')}</span>
                     <h3 className="mt-3 text-[22px] leading-[1.2] tracking-[-0.015em] text-ink">{item.title}</h3>
