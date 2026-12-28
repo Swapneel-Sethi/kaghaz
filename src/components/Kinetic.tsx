@@ -7,7 +7,7 @@ import { cn } from '../lib/cn'
   The eight motion references from the design pack, rebuilt in code with
   Kaghaz content and the site's own palette:
   glyph ripple, word wheel, light-to-dark theme wash, step timeline,
-  countdown ring, marquee strip, system tree and swishy ribbon.
+  marquee strip, system tree and swishy ribbon.
   Every piece is decorative, pauses off-screen, and shows its full state
   when the visitor prefers reduced motion.
 */
@@ -264,65 +264,6 @@ export function StepTimeline({
               </span>
             )
           })}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** Glowing countdown ring: the deadline motif from the notices themselves. */
-export function CountdownRing({
-  days = 30,
-  label = 'DAYS TO REPLY',
-  progress = 0.78,
-  tone = 'dark',
-  className,
-}: {
-  days?: number
-  label?: string
-  progress?: number
-  tone?: 'dark' | 'light'
-  className?: string
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' })
-  const on = inView || reduce
-  const R = 84
-  const C = 2 * Math.PI * R
-  const frac = Math.min(1, Math.max(0.04, progress))
-  const dark = tone === 'dark'
-  return (
-    <div ref={ref} className={cn('relative grid size-[190px] shrink-0 place-items-center', className)}>
-      <div
-        aria-hidden="true"
-        className="absolute inset-6 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(255,106,92,0.20), transparent 68%)' }}
-      />
-      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle cx="100" cy="100" r={R} fill="none" stroke={dark ? 'rgba(245,242,236,0.14)' : 'rgba(26,26,26,0.12)'} strokeWidth="6" />
-        <circle
-          cx="100"
-          cy="100"
-          r={R}
-          fill="none"
-          stroke="#ff6a5c"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeDasharray={C}
-          strokeDashoffset={on ? C * (1 - frac) : C}
-          style={{
-            transition: reduce ? 'none' : 'stroke-dashoffset 2s cubic-bezier(0.22,1,0.36,1)',
-            filter: 'drop-shadow(0 0 10px rgba(255,106,92,0.65))',
-          }}
-        />
-      </svg>
-      <div className="relative text-center">
-        <div className="text-[58px] leading-none font-normal tracking-[-0.04em]" style={{ color: dark ? PAPER : '#1a1a1a' }}>
-          {days}
-        </div>
-        <div className="label-caps mt-2 text-[10px]" style={{ color: dark ? 'rgba(245,242,236,0.6)' : '#5b564f' }}>
-          {label}
         </div>
       </div>
     </div>

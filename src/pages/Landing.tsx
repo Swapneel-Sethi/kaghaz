@@ -2,7 +2,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react'
 
 import { AsciiHeadline } from '../components/AsciiHeadline'
 import { ButtonLink } from '../components/Button'
-import { CountdownRing, GlyphRipple, MarqueeStrip, StepTimeline, SwishyBand, SystemTree, ThemeWash, WordWheel } from '../components/Kinetic'
+import { GlyphRipple, MarqueeStrip, StepTimeline, SwishyBand, SystemTree, ThemeWash, WordWheel } from '../components/Kinetic'
 import { Logo } from '../components/Logo'
 import { NavPill } from '../components/NavPill'
 import { Reveal } from '../components/Reveal'
@@ -220,7 +220,7 @@ export function Landing() {
           </div>
         </section>
 
-        {/* The clock: countdown ring and word wheel */}
+        {/* The clock: word wheel */}
         <section id="clock" className="scroll-mt-24 pt-0 pb-16 sm:pb-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="max-w-3xl">
@@ -235,17 +235,14 @@ export function Landing() {
 
             <div className="mt-10 grid gap-4 lg:grid-cols-2">
               <Reveal>
-                <div className="flex h-full flex-col items-center gap-7 rounded-lg bg-navy p-7 text-surface sm:flex-row sm:p-8">
-                  <CountdownRing />
-                  <div>
-                    <p className="label-caps text-accent">Deadline engine</p>
-                    <h3 className="mt-3 text-[28px] leading-[1.05] tracking-[-0.03em] text-surface text-balance sm:text-[34px]">
-                      Thirty days from the date you received it.
-                    </h3>
-                    <p className="mt-3 text-sm leading-[1.55] text-surface/65">
-                      Not from the date printed on top. Not by guessing. The date rule and the calendar engine count the window, honour an earlier date on the notice, and flag estimates.
-                    </p>
-                  </div>
+                <div className="flex h-full flex-col rounded-lg bg-navy p-7 text-surface sm:p-8">
+                  <p className="label-caps text-accent">Deadline engine</p>
+                  <h3 className="mt-3 text-[28px] leading-[1.05] tracking-[-0.03em] text-surface text-balance sm:text-[34px]">
+                    Thirty days from the date you received it.
+                  </h3>
+                  <p className="mt-3 text-sm leading-[1.55] text-surface/65">
+                    Not from the date printed on top. Not by guessing. The date rule and the calendar engine count the window, honour an earlier date on the notice, and flag estimates.
+                  </p>
                 </div>
               </Reveal>
               <Reveal delay={0.05}>
