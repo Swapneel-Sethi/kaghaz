@@ -22,7 +22,7 @@ import { AppShell } from './AppShell'
 import { Trace } from './Trace'
 import { Badge, type Tone } from '../components/Badge'
 import { Button, ButtonLink } from '../components/Button'
-import { CountdownRing, GlyphRipple, StepTimeline } from '../components/Kinetic'
+import { GlyphRipple, StepTimeline } from '../components/Kinetic'
 import { Reveal } from '../components/Reveal'
 import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
@@ -30,7 +30,6 @@ import { Field, Input } from '../components/Field'
 import { useToast } from '../components/Toast'
 import { askQuestion } from '../lib/analyzeClient'
 import { buildIcs, buildMilestones, diffDays, recomputeSchedule, type DatePatch } from '../lib/agent/deadlines'
-import { PLAYBOOKS } from '../lib/agent/playbooks'
 import { placeholdersIn } from '../lib/agent/rules'
 import type { DeadlineBasis } from '../lib/agent/types'
 import { deleteCase, newAnswerId, updateCase, useCase, type CaseAnswer } from '../lib/caseStore'
@@ -137,16 +136,6 @@ export function CaseView({ id }: { id: string }) {
   const primary = result.deadlines.find((d) => d.id === 'primary') ?? result.deadlines[0]
   const primaryDays = primary?.date ? diffDays(todayKey(), primary.date) : null
   const urgencyInfo = urgency(primaryDays)
-  const deadlineRule = PLAYBOOKS[result.playbookId]?.deadlineRule
-  const ruleBase =
-    deadlineRule?.from === 'receivedDate'
-      ? result.notice.receivedDate ?? result.notice.noticeDate
-      : result.notice.noticeDate ?? result.notice.receivedDate
-  const realWindow =
-    deadlineRule?.days ??
-    (primary?.basis === 'on-notice' && primary.date && ruleBase
-      ? Math.max(1, diffDays(ruleBase, primary.date))
-      : (deadlineRule?.fallbackDays ?? 30))
   const placeholders = placeholdersIn(draft)
   const milestones = buildMilestones(result)
   const totalTasks = result.plan.length
@@ -374,26 +363,17 @@ export function CaseView({ id }: { id: string }) {
               }
             >
               {primary.date && (
-                <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p
-                      className={cn(
-                        'text-[48px] leading-[0.95] font-normal tracking-[-0.035em] sm:text-[68px]',
-                        primaryDays != null && primaryDays < 0 ? 'text-danger' : 'text-ink',
-                      )}
-                    >
-                      {countdown(primaryDays)}
-                    </p>
-                    <p className="mt-4 text-[19px] leading-[1.3] tracking-[-0.01em] text-ink">{formatLong(primary.date)}</p>
-                    <p className="mt-1.5 max-w-xl text-sm leading-[1.5] text-muted">{primary.rule}</p>
-                  </div>
-                  <CountdownRing
-                    days={primaryDays == null ? 0 : Math.abs(primaryDays)}
-                    label={primaryDays == null ? 'NO DATE' : primaryDays < 0 ? 'DAYS LATE' : primaryDays === 0 ? 'DUE TODAY' : 'DAYS LEFT'}
-                    progress={primaryDays == null ? 0.2 : primaryDays <= 0 ? 1 : Math.min(1, Math.max(0.04, primaryDays / Math.max(1, realWindow)))}
-                    tone="light"
-                    className="mx-auto sm:mx-0"
-                  />
+                <div className="min-w-0">
+                  <p
+                    className={cn(
+                      'text-[48px] leading-[0.95] font-normal tracking-[-0.035em] sm:text-[68px]',
+                      primaryDays != null && primaryDays < 0 ? 'text-danger' : 'text-ink',
+                    )}
+                  >
+                    {countdown(primaryDays)}
+                  </p>
+                  <p className="mt-4 text-[19px] leading-[1.3] tracking-[-0.01em] text-ink">{formatLong(primary.date)}</p>
+                  <p className="mt-1.5 max-w-xl text-sm leading-[1.5] text-muted">{primary.rule}</p>
                 </div>
               )}
               <p className="mt-6 max-w-2xl border-l-2 border-accent pl-4 text-sm leading-[1.6] text-body">{primary.note}</p>
