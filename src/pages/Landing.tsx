@@ -237,12 +237,14 @@ export function Landing() {
               <Reveal>
                 <div className="flex h-full flex-col rounded-lg bg-navy p-7 text-surface sm:p-8">
                   <p className="label-caps text-accent">Deadline engine</p>
-                  <h3 className="mt-3 text-[28px] leading-[1.05] tracking-[-0.03em] text-surface text-balance sm:text-[34px]">
-                    Thirty days from the date you received it.
-                  </h3>
-                  <p className="mt-3 text-sm leading-[1.55] text-surface/65">
-                    Not from the date printed on top. Not by guessing. The date rule and the calendar engine count the window, honour an earlier date on the notice, and flag estimates.
-                  </p>
+                  <div className="mt-auto pt-6 sm:pt-10">
+                    <h3 className="text-[28px] leading-[1.05] tracking-[-0.03em] text-surface text-balance sm:text-[34px]">
+                      Thirty days from the date you received it.
+                    </h3>
+                    <p className="mt-3 text-sm leading-[1.55] text-surface/65">
+                      Not from the date printed on top. Not by guessing. The date rule and the calendar engine count the window, honour an earlier date on the notice, and flag estimates.
+                    </p>
+                  </div>
                 </div>
               </Reveal>
               <Reveal delay={0.05}>
