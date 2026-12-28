@@ -195,3 +195,17 @@
     display: none;
   }
 }
+
+/* Motion references from the design pack, rebuilt as CSS keyframes. */
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes marquee-x-rev {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes theme-wash {
+  from { background-color: #f5f2ec; }
+  to { background-color: #242422; }
+}

@@ -2,6 +2,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react'
 
 import { AsciiHeadline } from '../components/AsciiHeadline'
 import { ButtonLink } from '../components/Button'
+import { CountdownRing, GlyphRipple, MarqueeStrip, StepTimeline, SwishyBand, SystemTree, ThemeWash, WordWheel } from '../components/Kinetic'
 import { Logo } from '../components/Logo'
 import { NavPill } from '../components/NavPill'
 import { Reveal } from '../components/Reveal'
@@ -121,11 +122,15 @@ export function Landing() {
           <div className="mt-10 sm:mt-12">
             <LineField />
           </div>
+          <div className="mt-10 sm:mt-12">
+            <MarqueeStrip />
+          </div>
         </section>
 
         {/* Dark chapter: the seven tools, on a cream sheet */}
-        <section id="how" className="scroll-mt-24 bg-navy py-16 text-surface sm:py-24">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <section id="how" className="relative scroll-mt-24 overflow-hidden bg-navy py-16 text-surface sm:py-24">
+          <GlyphRipple className="pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" />
+          <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
               <div className="lg:sticky lg:top-28 lg:self-start">
                 <p className="label-caps text-surface/50">How the agent works</p>
@@ -150,6 +155,7 @@ export function Landing() {
                   <p className="label-caps text-muted">The run, in order</p>
                   <p className="text-sm text-muted">7 steps</p>
                 </div>
+                <StepTimeline count={TOOLS.length} />
                 <ol className="grid">
                   {TOOLS.map((tool, i) => (
                     <Reveal key={tool.tool} as="li" delay={i * 0.03} className="border-b border-line-soft last:border-b-0">
@@ -214,6 +220,54 @@ export function Landing() {
           </div>
         </section>
 
+        {/* The clock: countdown ring and word wheel */}
+        <section id="clock" className="scroll-mt-24 pt-0 pb-16 sm:pb-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="max-w-3xl">
+              <p className="label-caps text-muted">The clock is real</p>
+              <h2 className="mt-4 text-[38px] leading-[0.95] font-normal tracking-[-0.035em] text-ink text-balance sm:text-[58px]">
+                A notice is a date you must not miss.
+              </h2>
+              <p className="mt-5 max-w-xl text-base leading-[1.5] text-muted">
+                Kaghaz turns the letter into plain outcomes — and counts the days in code, not in the model.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-4 lg:grid-cols-2">
+              <Reveal>
+                <div className="flex h-full flex-col items-center gap-7 rounded-lg bg-navy p-7 text-surface sm:flex-row sm:p-8">
+                  <CountdownRing />
+                  <div>
+                    <p className="label-caps text-accent">Deadline engine</p>
+                    <h3 className="mt-3 text-[28px] leading-[1.05] tracking-[-0.03em] text-surface text-balance sm:text-[34px]">
+                      Thirty days from the date you received it.
+                    </h3>
+                    <p className="mt-3 text-sm leading-[1.55] text-surface/65">
+                      Not from the date printed on top. Not by guessing. The date rule and the calendar engine count the window, honour an earlier date on the notice, and flag estimates.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <div className="flex h-full flex-col items-center gap-5 rounded-lg bg-navy p-7 text-surface sm:p-8">
+                  <WordWheel />
+                  <div>
+                    <p className="label-caps text-accent">From the letter</p>
+                    <h3 className="mt-3 text-[28px] leading-[1.05] tracking-[-0.03em] text-surface text-balance sm:text-[34px]">
+                      Confusion in. Clarity out.
+                    </h3>
+                    <p className="mt-3 text-sm leading-[1.55] text-surface/65">
+                      Every case returns the same set of things: the deadline, the plan, the reply and the reminders. Add them all to your calendar in one click.
+                    </p>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        <ThemeWash />
+
         {/* Dark chapter: cream cards row, the fair question */}
         <section id="why" className="scroll-mt-24 bg-navy py-16 text-surface sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -264,7 +318,11 @@ export function Landing() {
               </p>
             </div>
 
-            <div className="mt-12 grid border-t border-line sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 sm:mt-12">
+              <SystemTree />
+            </div>
+
+            <div className="mt-8 grid border-t border-line sm:grid-cols-2 lg:grid-cols-4">
               {TRUST.map((item, i) => (
                 <Reveal key={item.title} delay={i * 0.05} className="border-b border-line py-6 sm:max-lg:pr-8 sm:max-lg:odd:border-r sm:max-lg:even:pl-8 sm:max-lg:even:pr-0 sm:max-lg:[&:nth-last-child(-n+2)]:border-b-0 lg:border-r lg:border-b-0 lg:border-line lg:pr-8 lg:pl-8 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0">
                   <article className="h-full">
@@ -303,6 +361,8 @@ export function Landing() {
             </div>
           </div>
         </section>
+
+        <SwishyBand />
 
         {/* Closing chapter */}
         <section className="bg-navy py-16 sm:py-24">
