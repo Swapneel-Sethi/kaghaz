@@ -23,12 +23,14 @@ import { Trace } from './Trace'
 import { Badge, type Tone } from '../components/Badge'
 import { Button, ButtonLink } from '../components/Button'
 import { CountdownRing, GlyphRipple, StepTimeline } from '../components/Kinetic'
+import { Reveal } from '../components/Reveal'
 import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
 import { Field, Input } from '../components/Field'
 import { useToast } from '../components/Toast'
 import { askQuestion } from '../lib/analyzeClient'
 import { buildIcs, buildMilestones, diffDays, recomputeSchedule, type DatePatch } from '../lib/agent/deadlines'
+import { PLAYBOOKS } from '../lib/agent/playbooks'
 import { placeholdersIn } from '../lib/agent/rules'
 import type { DeadlineBasis } from '../lib/agent/types'
 import { deleteCase, newAnswerId, updateCase, useCase, type CaseAnswer } from '../lib/caseStore'
@@ -72,16 +74,18 @@ function downloadFile(name: string, content: string, type: string) {
 
 function Panel({ kicker, title, action, children, className, id }: { kicker: string; title: string; action?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <Card id={id} className={cn('min-w-0 scroll-mt-28 p-5 sm:p-8', className)}>
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <p className="label-caps text-muted">{kicker}</p>
-          <h2 className="mt-2 text-[28px] leading-[1.08] font-normal tracking-[-0.025em] text-ink sm:text-[34px]">{title}</h2>
+    <Reveal>
+      <Card id={id} className={cn('min-w-0 scroll-mt-28 p-5 sm:p-8', className)}>
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0">
+            <p className="label-caps text-muted">{kicker}</p>
+            <h2 className="mt-2 text-[28px] leading-[1.08] font-normal tracking-[-0.025em] text-ink sm:text-[34px]">{title}</h2>
+          </div>
+          {action}
         </div>
-        {action}
-      </div>
-      <div className="mt-6">{children}</div>
-    </Card>
+        <div className="mt-6">{children}</div>
+      </Card>
+    </Reveal>
   )
 }
 
@@ -133,6 +137,16 @@ export function CaseView({ id }: { id: string }) {
   const primary = result.deadlines.find((d) => d.id === 'primary') ?? result.deadlines[0]
   const primaryDays = primary?.date ? diffDays(todayKey(), primary.date) : null
   const urgencyInfo = urgency(primaryDays)
+  const deadlineRule = PLAYBOOKS[result.playbookId]?.deadlineRule
+  const ruleBase =
+    deadlineRule?.from === 'receivedDate'
+      ? result.notice.receivedDate ?? result.notice.noticeDate
+      : result.notice.noticeDate ?? result.notice.receivedDate
+  const realWindow =
+    deadlineRule?.days ??
+    (primary?.basis === 'on-notice' && primary.date && ruleBase
+      ? Math.max(1, diffDays(ruleBase, primary.date))
+      : (deadlineRule?.fallbackDays ?? 30))
   const placeholders = placeholdersIn(draft)
   const milestones = buildMilestones(result)
   const totalTasks = result.plan.length
@@ -218,7 +232,7 @@ export function CaseView({ id }: { id: string }) {
   return (
     <AppShell>
       <main className="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
-        <div>
+        <Reveal>
           <div className="flex items-center justify-between gap-3">
             <Link href="/app" className="inline-flex items-center gap-1.5 rounded-sm text-xs text-muted transition-colors hover:text-ink">
               <ArrowLeft aria-hidden className="size-3.5" /> All cases
@@ -241,7 +255,7 @@ export function CaseView({ id }: { id: string }) {
               <span className="text-xs text-muted">Opened {formatShort(c.createdAt.slice(0, 10))}</span>
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {result.mode === 'rules' && (
           <div className="mt-6 flex items-start gap-3 border-l-2 border-amber bg-amber-soft px-4 py-3.5 text-sm leading-[1.5] text-amber">
@@ -376,7 +390,7 @@ export function CaseView({ id }: { id: string }) {
                   <CountdownRing
                     days={primaryDays == null ? 0 : Math.abs(primaryDays)}
                     label={primaryDays == null ? 'NO DATE' : primaryDays < 0 ? 'DAYS LATE' : primaryDays === 0 ? 'DUE TODAY' : 'DAYS LEFT'}
-                    progress={primaryDays == null ? 0.2 : primaryDays <= 0 ? 1 : Math.min(1, Math.max(0.1, primaryDays / 30))}
+                    progress={primaryDays == null ? 0.2 : primaryDays <= 0 ? 1 : Math.min(1, Math.max(0.04, primaryDays / Math.max(1, realWindow)))}
                     tone="light"
                     className="mx-auto sm:mx-0"
                   />
@@ -703,7 +717,8 @@ export function CaseView({ id }: { id: string }) {
           </div>
 
           <aside className="grid min-w-0 gap-6 lg:self-start lg:[@media(min-height:960px)]:sticky lg:[@media(min-height:960px)]:top-24">
-            <div className="relative min-w-0 overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
+            <Reveal className="min-w-0">
+              <div className="relative min-w-0 overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
               <GlyphRipple className="pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_62%)]" />
               <div className="relative">
                 <p className="label-caps text-surface/50">Agent run</p>
@@ -711,7 +726,7 @@ export function CaseView({ id }: { id: string }) {
                 <p className="mt-2 text-xs leading-[1.55] text-surface/60">
                   {result.steps.length} tools ran in order. The model read and drafted; code matched the playbook, calculated the dates and checked the output.
                 </p>
-                <StepTimeline count={result.steps.length || 1} tone="dark" className="mt-1" />
+                <StepTimeline count={result.steps.length || 1} active={result.steps.length} tone="dark" className="mt-1" />
                 <div className="mt-2">
                   <Trace steps={result.steps} tone="dark" />
                 </div>
@@ -721,7 +736,8 @@ export function CaseView({ id }: { id: string }) {
                   {new Date(result.analyzedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
-            </div>
+              </div>
+            </Reveal>
           </aside>
         </div>
       </main>

@@ -210,41 +210,60 @@ export function ThemeWash({ className }: { className?: string }) {
 }
 
 /** Seven nodes on one rule, filling in order, like the concept-cards timeline. */
-export function StepTimeline({ count, tone = 'light', className }: { count: number; tone?: 'light' | 'dark'; className?: string }) {
+export function StepTimeline({
+  count,
+  active,
+  tone = 'light',
+  className,
+}: {
+  count: number
+  /** When set, the timeline follows real progress (0..count) instead of its one-time view animation. */
+  active?: number
+  tone?: 'light' | 'dark'
+  className?: string
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const inView = useInView(ref, { once: true, margin: '0px 0px -8% 0px' })
-  const on = inView || reduce
+  const live = typeof active === 'number'
+  const done = live ? Math.max(0, Math.min(count, active)) : inView || reduce ? count : 0
   const dark = tone === 'dark'
+  const fill = count > 0 ? (done / count) * 100 : 0
   return (
     <div ref={ref} aria-hidden="true" className={cn('py-5', className)}>
       <div className="relative mx-1 h-3">
         <div className={cn('absolute top-1/2 right-0 left-0 h-px -translate-y-1/2', dark ? 'bg-surface/15' : 'bg-line')} />
         <div
           className={cn('absolute top-1/2 left-0 h-px -translate-y-1/2', dark ? 'bg-accent' : 'bg-ink')}
-          style={{ width: on ? '100%' : '0%', transition: reduce ? 'none' : 'width 1.6s linear' }}
+          style={{
+            width: `${fill}%`,
+            transition: reduce ? 'none' : live ? 'width 450ms var(--ease-out)' : 'width 1.6s linear',
+          }}
         />
         <div className="absolute inset-0 flex items-center justify-between">
-          {Array.from({ length: count }, (_, i) => (
-            <span
-              key={i}
-              className="grid size-[18px] place-items-center rounded-full border transition-colors duration-300"
-              style={{
-                borderColor: on ? (dark ? ACCENT : '#1a1a1a') : dark ? 'rgba(245,242,236,0.25)' : '#d8d0c5',
-                backgroundColor: on ? (dark ? '#242422' : '#1a1a1a') : dark ? 'transparent' : '#ffffff',
-                transitionDelay: reduce ? '0s' : `${0.06 + i * 0.21}s`,
-              }}
-            >
+          {Array.from({ length: count }, (_, i) => {
+            const on = i < done
+            return (
               <span
-                className="size-[5px] rounded-full"
+                key={i}
+                className="grid size-[18px] place-items-center rounded-full border transition-colors duration-300"
                 style={{
-                  backgroundColor: on ? (dark ? ACCENT : ACCENT) : dark ? 'rgba(245,242,236,0.25)' : '#d8d0c5',
-                  transition: 'background-color .3s',
-                  transitionDelay: reduce ? '0s' : `${0.06 + i * 0.21}s`,
+                  borderColor: on ? (dark ? ACCENT : '#1a1a1a') : dark ? 'rgba(245,242,236,0.25)' : '#d8d0c5',
+                  backgroundColor: on ? (dark ? '#242422' : '#1a1a1a') : dark ? 'transparent' : '#ffffff',
+                  transitionDelay: reduce || live ? '0s' : `${0.06 + i * 0.21}s`,
                 }}
-              />
-            </span>
-          ))}
+              >
+                <span
+                  className="size-[5px] rounded-full"
+                  style={{
+                    backgroundColor: on ? ACCENT : dark ? 'rgba(245,242,236,0.25)' : '#d8d0c5',
+                    transition: 'background-color .3s',
+                    transitionDelay: reduce || live ? '0s' : `${0.06 + i * 0.21}s`,
+                  }}
+                />
+              </span>
+            )
+          })}
         </div>
       </div>
     </div>
@@ -481,6 +500,7 @@ const SWISH_PATH = 'M -120 150 C 140 20, 380 20, 640 120 S 1040 230, 1280 130 S 
 
 /** Lavender ribbon with the promise running along a wavy path, as in the swishy clip. */
 export function SwishyBand({ className, compact = false }: { className?: string; compact?: boolean }) {
+  const reduce = useReducedMotion()
   return (
     <div aria-hidden="true" className={cn('relative w-full overflow-hidden', className)} style={{ backgroundColor: ACCENT }}>
       <svg
@@ -499,6 +519,17 @@ export function SwishyBand({ className, compact = false }: { className?: string;
         >
           <textPath href="#swish-path" startOffset="0">
             {SWISH_TEXT.repeat(5)}
+            {!reduce && (
+              <animate
+                attributeName="startOffset"
+                values="0;64;0"
+                keyTimes="0;0.5;1"
+                calcMode="spline"
+                keySplines="0.45 0 0.55 1;0.45 0 0.55 1"
+                dur="9s"
+                repeatCount="indefinite"
+              />
+            )}
           </textPath>
         </text>
       </svg>

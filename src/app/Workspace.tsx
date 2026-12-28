@@ -6,6 +6,7 @@ import { Trace } from './Trace'
 import { Badge, type Tone } from '../components/Badge'
 import { Button } from '../components/Button'
 import { GlyphRipple, StepTimeline, WordWheel } from '../components/Kinetic'
+import { Reveal } from '../components/Reveal'
 import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
 import { Segmented } from '../components/Segmented'
@@ -197,22 +198,25 @@ export function Workspace() {
   return (
     <AppShell showNew={false}>
       <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
-        <div className="relative overflow-hidden rounded-lg bg-navy p-6 text-surface sm:p-10">
-          <GlyphRipple className="pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
-          <div className="relative max-w-3xl">
-            <p className="label-caps text-accent">New notice</p>
-            <h1 className="mt-4 text-[42px] leading-[0.95] font-normal tracking-[-0.035em] text-surface text-balance sm:text-[60px]">Start with the letter.</h1>
-            <p className="mt-5 max-w-xl text-base leading-[1.5] text-surface/65">
-              Paste the text, upload a photo or document, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
-            </p>
-            <StepTimeline count={7} tone="dark" className="mt-2 max-w-md" />
+        <Reveal>
+          <div className="relative overflow-hidden rounded-lg bg-navy p-6 text-surface sm:p-10">
+            <GlyphRipple className="pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
+            <div className="relative max-w-3xl">
+              <p className="label-caps text-accent">New notice</p>
+              <h1 className="mt-4 text-[42px] leading-[0.95] font-normal tracking-[-0.035em] text-surface text-balance sm:text-[60px]">Start with the letter.</h1>
+              <p className="mt-5 max-w-xl text-base leading-[1.5] text-surface/65">
+                Paste the text, upload a photo or document, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
+              </p>
+              <StepTimeline count={7} tone="dark" className="mt-2 max-w-md" />
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="grid min-w-0 gap-6">
-            <Card className="p-5 sm:p-8">
-              <Segmented<Mode>
+            <Reveal delay={0.05}>
+              <Card className="p-5 sm:p-8">
+                <Segmented<Mode>
                 label="Notice input"
                 value={mode}
                 onChange={(v) => {
@@ -384,24 +388,29 @@ export function Workspace() {
                   </Button>
                 </div>
               )}
-            </Card>
+              </Card>
+            </Reveal>
 
             {busy && (
-              <Card rule className="p-5 sm:p-8" aria-live="polite">
-                <div className="flex items-center gap-2">
-                  <span className="label-caps text-muted">Live agent run</span>
-                </div>
-                <h2 className="mt-3 text-[28px] leading-[1.1] tracking-[-0.02em] text-ink">Reading your notice</h2>
-                <p className="mt-2 text-sm text-muted">Each tool reports here as it finishes. Usually 5–20 seconds with the AI reader.</p>
-                <div className={cn('mt-6', steps.length === 0 && 'opacity-90')}>
-                  <Trace steps={steps} live />
-                </div>
-              </Card>
+              <Reveal>
+                <Card rule className="p-5 sm:p-8" aria-live="polite">
+                  <div className="flex items-center gap-2">
+                    <span className="label-caps text-muted">Live agent run</span>
+                  </div>
+                  <h2 className="mt-3 text-[28px] leading-[1.1] tracking-[-0.02em] text-ink">Reading your notice</h2>
+                  <p className="mt-2 text-sm text-muted">Each tool reports here as it finishes. Usually 5–20 seconds with the AI reader.</p>
+                  <StepTimeline count={7} active={steps.length} tone="light" className="mt-2" />
+                  <div className={cn('mt-2', steps.length === 0 && 'opacity-90')}>
+                    <Trace steps={steps} live />
+                  </div>
+                </Card>
+              </Reveal>
             )}
           </div>
 
           <aside className="grid min-w-0 gap-6">
-            <Card className="min-w-0 p-5 sm:p-6">
+            <Reveal>
+              <Card className="min-w-0 p-5 sm:p-6">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-[22px] leading-[1.2] tracking-[-0.015em] text-ink">Your cases</h2>
                 {cases.length > 0 && <span className="label-caps text-muted">{cases.length} saved</span>}
@@ -447,23 +456,28 @@ export function Workspace() {
                   Clear all cases
                 </button>
               )}
-            </Card>
+              </Card>
+            </Reveal>
 
-            <div className="border-l-2 border-line pl-4">
-              <p className="label-caps text-muted">Private by default</p>
-              <p className="mt-1.5 text-xs leading-[1.55] text-muted">
-                Cases are saved in this browser’s local storage. Only the notice you submit is sent for analysis, and it is not stored on the server.
-              </p>
-            </div>
-
-            <div className="relative overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
-              <GlyphRipple className="pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-              <div className="relative">
-                <p className="label-caps text-accent">What comes back</p>
-                <WordWheel />
-                <p className="mt-1 text-xs leading-[1.55] text-surface/60">A deadline, a plan, a reply and reminders — every time.</p>
+            <Reveal delay={0.05}>
+              <div className="border-l-2 border-line pl-4">
+                <p className="label-caps text-muted">Private by default</p>
+                <p className="mt-1.5 text-xs leading-[1.55] text-muted">
+                  Cases are saved in this browser’s local storage. Only the notice you submit is sent for analysis, and it is not stored on the server.
+                </p>
               </div>
-            </div>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <div className="relative overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
+                <GlyphRipple className="pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+                <div className="relative">
+                  <p className="label-caps text-accent">What comes back</p>
+                  <WordWheel />
+                  <p className="mt-1 text-xs leading-[1.55] text-surface/60">A deadline, a plan, a reply and reminders — every time.</p>
+                </div>
+              </div>
+            </Reveal>
           </aside>
         </div>
       </main>
