@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 
 import { NavPill } from '../components/NavPill'
 import { Logo } from '../components/Logo'
+import { MarqueeStrip, SwishyBand } from '../components/Kinetic'
 import { Link } from '../lib/router'
 
 export function AppShell({ children, showNew = true }: { children: ReactNode; showNew?: boolean }) {
@@ -16,7 +17,9 @@ export function AppShell({ children, showNew = true }: { children: ReactNode; sh
         cta={showNew ? { label: 'New notice', href: '/app', icon: <Plus className="size-3.5" /> } : { label: 'Open a notice', href: '/app' }}
       />
       {children}
-      <footer className="mx-auto max-w-6xl px-4 pt-4 pb-10 sm:px-6">
+      <SwishyBand compact className="mt-12 sm:mt-16" />
+      <MarqueeStrip compact />
+      <footer className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
         <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Link href="/" className="w-fit rounded-sm" aria-label="Kaghaz home">
             <Logo />

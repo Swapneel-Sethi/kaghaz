@@ -22,6 +22,7 @@ import { AppShell } from './AppShell'
 import { Trace } from './Trace'
 import { Badge, type Tone } from '../components/Badge'
 import { Button, ButtonLink } from '../components/Button'
+import { CountdownRing, GlyphRipple, StepTimeline } from '../components/Kinetic'
 import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
 import { Field, Input } from '../components/Field'
@@ -359,17 +360,26 @@ export function CaseView({ id }: { id: string }) {
               }
             >
               {primary.date && (
-                <div>
-                  <p
-                    className={cn(
-                      'text-[48px] leading-[0.95] font-normal tracking-[-0.035em] sm:text-[68px]',
-                      primaryDays != null && primaryDays < 0 ? 'text-danger' : 'text-ink',
-                    )}
-                  >
-                    {countdown(primaryDays)}
-                  </p>
-                  <p className="mt-4 text-[19px] leading-[1.3] tracking-[-0.01em] text-ink">{formatLong(primary.date)}</p>
-                  <p className="mt-1.5 max-w-xl text-sm leading-[1.5] text-muted">{primary.rule}</p>
+                <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <p
+                      className={cn(
+                        'text-[48px] leading-[0.95] font-normal tracking-[-0.035em] sm:text-[68px]',
+                        primaryDays != null && primaryDays < 0 ? 'text-danger' : 'text-ink',
+                      )}
+                    >
+                      {countdown(primaryDays)}
+                    </p>
+                    <p className="mt-4 text-[19px] leading-[1.3] tracking-[-0.01em] text-ink">{formatLong(primary.date)}</p>
+                    <p className="mt-1.5 max-w-xl text-sm leading-[1.5] text-muted">{primary.rule}</p>
+                  </div>
+                  <CountdownRing
+                    days={primaryDays == null ? 0 : Math.abs(primaryDays)}
+                    label={primaryDays == null ? 'NO DATE' : primaryDays < 0 ? 'DAYS LATE' : primaryDays === 0 ? 'DUE TODAY' : 'DAYS LEFT'}
+                    progress={primaryDays == null ? 0.2 : primaryDays <= 0 ? 1 : Math.min(1, Math.max(0.1, primaryDays / 30))}
+                    tone="light"
+                    className="mx-auto sm:mx-0"
+                  />
                 </div>
               )}
               <p className="mt-6 max-w-2xl border-l-2 border-accent pl-4 text-sm leading-[1.6] text-body">{primary.note}</p>
@@ -693,20 +703,24 @@ export function CaseView({ id }: { id: string }) {
           </div>
 
           <aside className="grid min-w-0 gap-6 lg:self-start lg:[@media(min-height:960px)]:sticky lg:[@media(min-height:960px)]:top-24">
-            <div className="min-w-0 rounded-lg bg-navy p-5 text-surface sm:p-6">
-              <p className="label-caps text-surface/50">Agent run</p>
-              <h2 className="mt-2 text-[24px] leading-[1.15] tracking-[-0.02em] text-surface">How Kaghaz got here</h2>
-              <p className="mt-2 text-xs leading-[1.55] text-surface/60">
-                {result.steps.length} tools ran in order. The model read and drafted; code matched the playbook, calculated the dates and checked the output.
-              </p>
-              <div className="mt-5">
-                <Trace steps={result.steps} tone="dark" />
+            <div className="relative min-w-0 overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
+              <GlyphRipple className="pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_62%)]" />
+              <div className="relative">
+                <p className="label-caps text-surface/50">Agent run</p>
+                <h2 className="mt-2 text-[24px] leading-[1.15] tracking-[-0.02em] text-surface">How Kaghaz got here</h2>
+                <p className="mt-2 text-xs leading-[1.55] text-surface/60">
+                  {result.steps.length} tools ran in order. The model read and drafted; code matched the playbook, calculated the dates and checked the output.
+                </p>
+                <StepTimeline count={result.steps.length || 1} tone="dark" className="mt-1" />
+                <div className="mt-2">
+                  <Trace steps={result.steps} tone="dark" />
+                </div>
+                <p className="mt-2 border-t border-surface/15 pt-3 text-[11px] leading-[1.5] text-surface/50">
+                  Run {result.mode === 'ai' ? 'with the AI reader' : 'with built-in rules'}
+                  {result.aiError && result.mode === 'rules' ? ` · ${result.aiError}` : ''} ·{' '}
+                  {new Date(result.analyzedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                </p>
               </div>
-              <p className="mt-2 border-t border-surface/15 pt-3 text-[11px] leading-[1.5] text-surface/50">
-                Run {result.mode === 'ai' ? 'with the AI reader' : 'with built-in rules'}
-                {result.aiError && result.mode === 'rules' ? ` · ${result.aiError}` : ''} ·{' '}
-                {new Date(result.analyzedAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-              </p>
             </div>
           </aside>
         </div>

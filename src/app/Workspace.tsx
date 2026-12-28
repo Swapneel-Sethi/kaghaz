@@ -5,6 +5,7 @@ import { AppShell } from './AppShell'
 import { Trace } from './Trace'
 import { Badge, type Tone } from '../components/Badge'
 import { Button } from '../components/Button'
+import { GlyphRipple, StepTimeline, WordWheel } from '../components/Kinetic'
 import { Card } from '../components/Card'
 import { Dialog } from '../components/Dialog'
 import { Segmented } from '../components/Segmented'
@@ -196,12 +197,16 @@ export function Workspace() {
   return (
     <AppShell showNew={false}>
       <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
-        <div className="max-w-3xl">
-          <p className="label-caps text-muted">New notice</p>
-          <h1 className="mt-4 text-[42px] leading-[0.95] font-normal tracking-[-0.035em] text-ink text-balance sm:text-[60px]">Start with the letter.</h1>
-          <p className="mt-5 max-w-xl text-base leading-[1.5] text-muted">
-            Paste the text, upload a photo or document, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
-          </p>
+        <div className="relative overflow-hidden rounded-lg bg-navy p-6 text-surface sm:p-10">
+          <GlyphRipple className="pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
+          <div className="relative max-w-3xl">
+            <p className="label-caps text-accent">New notice</p>
+            <h1 className="mt-4 text-[42px] leading-[0.95] font-normal tracking-[-0.035em] text-surface text-balance sm:text-[60px]">Start with the letter.</h1>
+            <p className="mt-5 max-w-xl text-base leading-[1.5] text-surface/65">
+              Paste the text, upload a photo or document, or try a sample. Kaghaz reads it, checks the rules and builds your plan.
+            </p>
+            <StepTimeline count={7} tone="dark" className="mt-2 max-w-md" />
+          </div>
         </div>
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -449,6 +454,15 @@ export function Workspace() {
               <p className="mt-1.5 text-xs leading-[1.55] text-muted">
                 Cases are saved in this browser’s local storage. Only the notice you submit is sent for analysis, and it is not stored on the server.
               </p>
+            </div>
+
+            <div className="relative overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
+              <GlyphRipple className="pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+              <div className="relative">
+                <p className="label-caps text-accent">What comes back</p>
+                <WordWheel />
+                <p className="mt-1 text-xs leading-[1.55] text-surface/60">A deadline, a plan, a reply and reminders — every time.</p>
+              </div>
             </div>
           </aside>
         </div>

@@ -210,17 +210,18 @@ export function ThemeWash({ className }: { className?: string }) {
 }
 
 /** Seven nodes on one rule, filling in order, like the concept-cards timeline. */
-export function StepTimeline({ count }: { count: number }) {
+export function StepTimeline({ count, tone = 'light', className }: { count: number; tone?: 'light' | 'dark'; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const reduce = useReducedMotion()
   const inView = useInView(ref, { once: true, margin: '0px 0px -8% 0px' })
   const on = inView || reduce
+  const dark = tone === 'dark'
   return (
-    <div ref={ref} aria-hidden="true" className="py-5">
+    <div ref={ref} aria-hidden="true" className={cn('py-5', className)}>
       <div className="relative mx-1 h-3">
-        <div className="absolute top-1/2 right-0 left-0 h-px -translate-y-1/2 bg-line" />
+        <div className={cn('absolute top-1/2 right-0 left-0 h-px -translate-y-1/2', dark ? 'bg-surface/15' : 'bg-line')} />
         <div
-          className="absolute top-1/2 left-0 h-px -translate-y-1/2 bg-ink"
+          className={cn('absolute top-1/2 left-0 h-px -translate-y-1/2', dark ? 'bg-accent' : 'bg-ink')}
           style={{ width: on ? '100%' : '0%', transition: reduce ? 'none' : 'width 1.6s linear' }}
         />
         <div className="absolute inset-0 flex items-center justify-between">
@@ -229,15 +230,15 @@ export function StepTimeline({ count }: { count: number }) {
               key={i}
               className="grid size-[18px] place-items-center rounded-full border transition-colors duration-300"
               style={{
-                borderColor: on ? '#1a1a1a' : '#d8d0c5',
-                backgroundColor: on ? '#1a1a1a' : '#ffffff',
+                borderColor: on ? (dark ? ACCENT : '#1a1a1a') : dark ? 'rgba(245,242,236,0.25)' : '#d8d0c5',
+                backgroundColor: on ? (dark ? '#242422' : '#1a1a1a') : dark ? 'transparent' : '#ffffff',
                 transitionDelay: reduce ? '0s' : `${0.06 + i * 0.21}s`,
               }}
             >
               <span
                 className="size-[5px] rounded-full"
                 style={{
-                  backgroundColor: on ? ACCENT : '#d8d0c5',
+                  backgroundColor: on ? (dark ? ACCENT : ACCENT) : dark ? 'rgba(245,242,236,0.25)' : '#d8d0c5',
                   transition: 'background-color .3s',
                   transitionDelay: reduce ? '0s' : `${0.06 + i * 0.21}s`,
                 }}
@@ -254,10 +255,14 @@ export function StepTimeline({ count }: { count: number }) {
 export function CountdownRing({
   days = 30,
   label = 'DAYS TO REPLY',
+  progress = 0.78,
+  tone = 'dark',
   className,
 }: {
   days?: number
   label?: string
+  progress?: number
+  tone?: 'dark' | 'light'
   className?: string
 }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -266,7 +271,8 @@ export function CountdownRing({
   const on = inView || reduce
   const R = 84
   const C = 2 * Math.PI * R
-  const frac = 0.78
+  const frac = Math.min(1, Math.max(0.04, progress))
+  const dark = tone === 'dark'
   return (
     <div ref={ref} className={cn('relative grid size-[190px] shrink-0 place-items-center', className)}>
       <div
@@ -275,7 +281,7 @@ export function CountdownRing({
         style={{ background: 'radial-gradient(circle, rgba(255,106,92,0.20), transparent 68%)' }}
       />
       <svg viewBox="0 0 200 200" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-        <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(245,242,236,0.14)" strokeWidth="6" />
+        <circle cx="100" cy="100" r={R} fill="none" stroke={dark ? 'rgba(245,242,236,0.14)' : 'rgba(26,26,26,0.12)'} strokeWidth="6" />
         <circle
           cx="100"
           cy="100"
@@ -293,10 +299,10 @@ export function CountdownRing({
         />
       </svg>
       <div className="relative text-center">
-        <div className="text-[58px] leading-none font-normal tracking-[-0.04em]" style={{ color: PAPER }}>
+        <div className="text-[58px] leading-none font-normal tracking-[-0.04em]" style={{ color: dark ? PAPER : '#1a1a1a' }}>
           {days}
         </div>
-        <div className="label-caps mt-2 text-[10px]" style={{ color: 'rgba(245,242,236,0.6)' }}>
+        <div className="label-caps mt-2 text-[10px]" style={{ color: dark ? 'rgba(245,242,236,0.6)' : '#5b564f' }}>
           {label}
         </div>
       </div>
@@ -340,7 +346,17 @@ function MarqueeHalf({ items, kind }: { items: string[]; kind: 'big' | 'chip' | 
 }
 
 /** One dark strip of notice names, deadline chips and action words. */
-export function MarqueeStrip({ className }: { className?: string }) {
+export function MarqueeStrip({ className, compact = false }: { className?: string; compact?: boolean }) {
+  if (compact) {
+    return (
+      <div aria-hidden="true" className={cn('overflow-hidden bg-navy py-3 text-surface', className)}>
+        <div className="flex w-max" style={{ animation: 'marquee-x 38s linear infinite' }}>
+          <MarqueeHalf items={MARQUEE_WORDS} kind="small" />
+          <MarqueeHalf items={MARQUEE_WORDS} kind="small" />
+        </div>
+      </div>
+    )
+  }
   return (
     <div aria-hidden="true" className={cn('overflow-hidden bg-navy py-6 text-surface sm:py-8', className)}>
       <div className="flex w-max" style={{ animation: 'marquee-x 34s linear infinite' }}>
@@ -464,10 +480,14 @@ const SWISH_TEXT = 'OPEN THE LETTER ✦ WE’LL HANDLE THE REST ✦ '
 const SWISH_PATH = 'M -120 150 C 140 20, 380 20, 640 120 S 1040 230, 1280 130 S 1700 40, 1920 140'
 
 /** Lavender ribbon with the promise running along a wavy path, as in the swishy clip. */
-export function SwishyBand({ className }: { className?: string }) {
+export function SwishyBand({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <div aria-hidden="true" className={cn('relative w-full overflow-hidden', className)} style={{ backgroundColor: ACCENT }}>
-      <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMid slice" className="block h-[200px] w-full sm:h-[250px]">
+      <svg
+        viewBox="0 0 1440 240"
+        preserveAspectRatio="xMidYMid slice"
+        className={compact ? 'block h-[120px] w-full sm:h-[150px]' : 'block h-[200px] w-full sm:h-[250px]'}
+      >
         <defs>
           <path id="swish-path" d={SWISH_PATH} fill="none" />
         </defs>
