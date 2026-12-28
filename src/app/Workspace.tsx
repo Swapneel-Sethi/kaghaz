@@ -198,7 +198,7 @@ export function Workspace() {
   return (
     <AppShell showNew={false}>
       <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14">
-        <Reveal>
+        <Reveal className="min-w-0">
           <div className="relative overflow-hidden rounded-lg bg-navy p-6 text-surface sm:p-10">
             <GlyphRipple className="pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]" />
             <div className="relative max-w-3xl">
@@ -214,8 +214,8 @@ export function Workspace() {
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="grid min-w-0 gap-6">
-            <Reveal delay={0.05}>
-              <Card className="p-5 sm:p-8">
+            <Reveal delay={0.05} className="min-w-0">
+              <Card className="min-w-0 p-5 sm:p-8">
                 <Segmented<Mode>
                 label="Notice input"
                 value={mode}
@@ -392,8 +392,8 @@ export function Workspace() {
             </Reveal>
 
             {busy && (
-              <Reveal>
-                <Card rule className="p-5 sm:p-8" aria-live="polite">
+              <Reveal className="min-w-0">
+                <Card rule className="min-w-0 p-5 sm:p-8" aria-live="polite">
                   <div className="flex items-center gap-2">
                     <span className="label-caps text-muted">Live agent run</span>
                   </div>
@@ -409,7 +409,7 @@ export function Workspace() {
           </div>
 
           <aside className="grid min-w-0 gap-6">
-            <Reveal>
+            <Reveal className="min-w-0">
               <Card className="min-w-0 p-5 sm:p-6">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-[22px] leading-[1.2] tracking-[-0.015em] text-ink">Your cases</h2>
@@ -459,7 +459,7 @@ export function Workspace() {
               </Card>
             </Reveal>
 
-            <Reveal delay={0.05}>
+            <Reveal delay={0.05} className="min-w-0">
               <div className="border-l-2 border-line pl-4">
                 <p className="label-caps text-muted">Private by default</p>
                 <p className="mt-1.5 text-xs leading-[1.55] text-muted">
@@ -468,7 +468,7 @@ export function Workspace() {
               </div>
             </Reveal>
 
-            <Reveal delay={0.1}>
+            <Reveal delay={0.1} className="min-w-0">
               <div className="relative overflow-hidden rounded-lg bg-navy p-5 text-surface sm:p-6">
                 <GlyphRipple className="pointer-events-none absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
                 <div className="relative">

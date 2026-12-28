@@ -31,7 +31,14 @@ export function Segmented<T extends string>({
     el?.focus()
   }
   return (
-    <div role="radiogroup" aria-label={label} className={cn('inline-flex rounded-md border border-line bg-subtle p-1', className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cn(
+        'flex flex-wrap gap-0.5 rounded-md border border-line bg-subtle p-1 sm:inline-flex sm:flex-nowrap sm:gap-0',
+        className,
+      )}
+    >
       {options.map((o, i) => {
         const active = o.value === value
         return (
@@ -44,7 +51,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              'relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-sm font-medium tracking-[0.08em] whitespace-nowrap uppercase transition-colors duration-150 sm:tracking-[0.12em]',
+              'relative inline-flex flex-1 basis-[calc(50%-0.25rem)] items-center justify-center gap-1.5 rounded-sm font-medium tracking-[0.08em] whitespace-nowrap uppercase transition-colors duration-150 sm:basis-auto sm:tracking-[0.12em]',
               size === 'sm' ? 'h-8 min-w-0 px-2 text-[10px] md:h-7' : 'h-9 px-2.5 text-[10px] sm:px-3.5 sm:text-[11px]',
               active ? 'bg-surface text-ink' : 'text-muted hover:text-ink',
             )}
